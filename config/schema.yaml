@@ -1,0 +1,165 @@
+# CyberLens — CSE periodic submission schema (v0.1)
+#
+# One "submission" = one CSE x one reporting period. It contains the six data types
+# listed in SIH26157 §2 (Data Environment), plus an entity profile and a control
+# register that carry the CSE's *declared* position (needed to detect execution gaps:
+# "documented ... suggest effective operation, but operational evidence indicates otherwise").
+#
+# Field "prov" = provenance in the prototype corpus:
+#   real      - taken directly from a real public dataset (GUIDE / ServiceNow log)
+#   derived   - computed deterministically from real fields (rule documented in 'note')
+#   generated - synthesised (no public source exists); distribution documented
+# Injected weaknesses are NOT marked in submissions; they live only in
+# data/ground_truth/ so the analytics cannot see them (used for validation only).
+#
+# Sensitive-data minimisation (§2): no IPs, hashes, URLs, usernames, packet data or
+# raw logs. Actors are pseudonymous IDs. Free text is optional and hashed for audit.
+
+version: 0.1
+id_format: "<cse_id>-<type>-<seq>, e.g. CSE07-ALT-000123"
+
+tables:
+
+  submission_manifest:
+    grain: one row per CSE per period
+    purpose: provenance, completeness checks, audit trail of what was analysed
+    fields:
+      submission_id:   {type: str,  key: true, prov: derived}
+      cse_id:          {type: str,  prov: derived}
+      period_start:    {type: date, prov: derived}
+      period_end:      {type: date, prov: derived}
+      submitted_at:    {type: datetime, prov: generated}
+      file_name:       {type: str,  prov: derived}
+      record_count:    {type: int,  prov: derived}
+      sha256:          {type: str,  prov: derived, note: "hash of file as received; anchors the audit chain"}
+
+  cse_profile:
+    grain: one row per CSE per period
+    purpose: peer grouping + self-declared KPIs (the "on paper" view)
+    fields:
+      cse_id:                 {type: str, key: true, prov: derived, note: "pseudo-CSE built from a GUIDE OrgId"}
+      period:                 {type: str, key: true, prov: derived, note: "YYYY-MM"}
+      sector:                 {type: enum, values: [power_energy, bfsi, telecom, transport, government, strategic_public, health], prov: generated, note: "NCIIPC sector taxonomy"}
+      size_band:              {type: enum, values: [S, M, L], prov: derived, note: "from asset count tercile"}
+      soc_model:              {type: enum, values: [in_house, mssp, hybrid], prov: generated}
+      analyst_headcount:      {type: int, prov: generated}
+      ot_environment:         {type: bool, prov: generated}
+      reported_mttd_min:      {type: float, prov: generated, note: "self-reported KPI"}
+      reported_mttr_min:      {type: float, prov: generated, note: "self-reported KPI"}
+      reported_escalation_rate: {type: float, prov: generated, note: "self-reported KPI"}
+      reported_sla_compliance:  {type: float, prov: generated, note: "self-reported KPI"}
+      reported_coverage_pct:    {type: float, prov: generated, note: "self-reported % of critical assets monitored"}
+
+  assets:
+    grain: one row per asset (snapshot per period)
+    purpose: denominator for coverage / negative-space analysis (§2 vi, 'where available')
+    fields:
+      asset_id:        {type: str, key: true, prov: derived, note: "from GUIDE DeviceId / ResourceIdName"}
+      cse_id:          {type: str, prov: derived}
+      asset_type:      {type: enum, values: [server, workstation, network_device, cloud_resource, identity_system, mail_system, ot_controller, hmi, database], prov: derived, note: "from GUIDE EntityType/OSFamily where present, else generated"}
+      environment:     {type: enum, values: [it, ot, cloud], prov: generated}
+      criticality:     {type: int, range: [1, 4], prov: generated, note: "4 = CII / crown-jewel"}
+      is_cii:          {type: bool, prov: generated, note: "notified Critical Information Infrastructure"}
+      expected_log_sources: {type: "list<str>", prov: generated, note: "aligned to ATT&CK data components"}
+      declared_monitored:   {type: bool, prov: generated, note: "CSE claims it is monitored"}
+      business_unit:   {type: str, prov: generated}
+
+  controls:
+    grain: one row per declared security control
+    purpose: "controls deployed but not effectively monitored (§3 A-v)"
+    fields:
+      control_id:      {type: str, key: true, prov: generated}
+      cse_id:          {type: str, prov: derived}
+      control_type:    {type: enum, values: [edr, ndr, ids_ips, firewall, email_gateway, iam_monitoring, cloud_posture, dlp, ot_monitoring, siem_correlation], prov: generated}
+      detector_ids:    {type: "list<str>", nullable: true, prov: derived, note: "GUIDE DetectorIds attributed to this control"}
+      scope_asset_types: {type: "list<str>", prov: generated}
+      deployed_on:     {type: date, prov: generated}
+      declared_status: {type: enum, values: [active, partial, planned], prov: generated}
+
+  alerts:
+    grain: one row per alert
+    purpose: alert metadata (§2 i) — main evidence stream
+    fields:
+      alert_id:        {type: str, key: true, prov: real, note: "GUIDE AlertId (re-keyed)"}
+      cse_id:          {type: str, prov: derived}
+      case_id:         {type: str, nullable: true, prov: real, note: "GUIDE IncidentId; null = alert never attached to a case"}
+      created_at:      {type: datetime, prov: real, note: "GUIDE Timestamp, re-based into reporting period"}
+      detector_id:     {type: str, prov: real}
+      alert_title:     {type: str, prov: real, note: "GUIDE AlertTitle (anonymised id)"}
+      category:        {type: str, prov: real, note: "GUIDE Category ~ ATT&CK tactic"}
+      mitre_techniques: {type: "list<str>", nullable: true, prov: real}
+      severity:        {type: enum, values: [low, medium, high, critical], prov: derived, note: "GUIDE has no severity; derived from tactic stage + SuspicionLevel + asset criticality (rule in signals.yaml: severity_rule)"}
+      asset_id:        {type: str, nullable: true, prov: real}
+      source_control_id: {type: str, prov: derived, note: "control that raised it (via detector_id)"}
+      log_source:      {type: str, prov: derived}
+      acknowledged_at: {type: datetime, nullable: true, prov: generated}
+
+  cases:
+    grain: one row per case
+    purpose: case-management records (§2 ii)
+    fields:
+      case_id:         {type: str, key: true, prov: real}
+      cse_id:          {type: str, prov: derived}
+      opened_at:       {type: datetime, prov: real, note: "first alert time in incident"}
+      priority:        {type: enum, values: [P1, P2, P3, P4], prov: derived, note: "max alert severity"}
+      assigned_group:  {type: enum, values: [L1, L2, L3, IR], prov: generated}
+      assignee_id:     {type: str, prov: generated, note: "pseudonymous analyst id"}
+      alert_count:     {type: int, prov: real}
+      sla_target_min:  {type: int, prov: derived, note: "from priority"}
+      status:          {type: enum, values: [open, in_progress, resolved, closed], prov: generated}
+      reassignment_count: {type: int, prov: generated, note: "sampled from ServiceNow empirical distribution by priority"}
+      reopen_count:    {type: int, prov: generated, note: "sampled from ServiceNow"}
+
+  investigation_events:
+    grain: one row per workflow action on a case
+    purpose: investigation workflow data (§2 iii) — the 'process' evidence dimension
+    fields:
+      event_id:        {type: str, key: true, prov: generated}
+      case_id:         {type: str, prov: real}
+      seq:             {type: int, prov: generated}
+      ts:              {type: datetime, prov: generated, note: "inter-event gaps sampled from ServiceNow state transitions"}
+      actor_id:        {type: str, prov: generated}
+      action:          {type: enum, values: [acknowledge, assign, triage, enrich, scope_assets, query_logs, contain, eradicate, recover, add_note, request_info, close], prov: generated}
+      note_text:       {type: str, nullable: true, prov: generated, note: "short analyst note; no PII"}
+      note_hash:       {type: str, nullable: true, prov: derived}
+
+  escalations:
+    grain: one row per escalation
+    purpose: escalation records (§2 iv)
+    fields:
+      escalation_id:   {type: str, key: true, prov: generated}
+      case_id:         {type: str, prov: real}
+      escalated_at:    {type: datetime, prov: generated}
+      from_tier:       {type: enum, values: [L1, L2, L3], prov: generated}
+      to_party:        {type: enum, values: [L2, L3, IR_team, CISO, CERT_In, NCIIPC, vendor], prov: generated}
+      reason:          {type: enum, values: [severity, scope, cii_impact, regulatory, expertise], prov: generated}
+      acknowledged_at: {type: datetime, nullable: true, prov: generated}
+
+  dispositions:
+    grain: one row per closed case
+    purpose: alert disposition and closure (§2 v)
+    fields:
+      case_id:         {type: str, key: true, prov: real}
+      disposition:     {type: enum, values: [true_positive, benign_positive, false_positive, duplicate, undetermined], prov: real, note: "GUIDE IncidentGrade"}
+      closed_at:       {type: datetime, prov: generated, note: "opened_at + resolution time sampled from ServiceNow by priority"}
+      closed_by:       {type: str, prov: generated}
+      close_code:      {type: str, prov: generated}
+      root_cause_recorded: {type: bool, prov: generated}
+      remediation_actions: {type: "list<str>", nullable: true, prov: real, note: "';'-separated. GUIDE ActionGranular where labelled (~300 cases), else generated"}
+      remediation_source:  {type: enum, values: [guide, generated], nullable: true, prov: derived, note: "provenance of remediation_actions"}
+
+relationships:
+  - alerts.case_id -> cases.case_id
+  - alerts.asset_id -> assets.asset_id
+  - alerts.source_control_id -> controls.control_id
+  - investigation_events.case_id -> cases.case_id
+  - escalations.case_id -> cases.case_id
+  - dispositions.case_id -> cases.case_id
+
+reconstructed_lifecycle:
+  description: >
+    Evidence reconstruction joins the tables into one chain per case:
+    ALERT(created_at) -> ACK(acknowledged_at) -> INVESTIGATION(events) -> ESCALATION(s) ->
+    RESPONSE(contain/eradicate/recover events, remediation_actions) -> CLOSURE(closed_at, disposition).
+    Each stage records present / missing / out-of-order, which feeds the 'lifecycle' evidence dimension.
+  stages: [alert, acknowledge, investigate, escalate, respond, close]

@@ -1,0 +1,2 @@
+injection_id,cse_id,period,target_type,target_id,expected_signals
+INJ-TEMPLATE,CSE05,2026-06,analyst,CSE05-AN06,EG04|AN02

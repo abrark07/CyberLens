@@ -1,0 +1,2 @@
+injection_id,cse_id,period,target_type,target_id,expected_signals
+INJ-DEADCTRL,CSE07,2026-05,control,CSE07-CT-NDR,EG06

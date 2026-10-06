@@ -1,0 +1,377 @@
+# CyberLens — Supervisory signal catalogue (v0.1)
+#
+# A SIGNAL is a single analytical observation about a target (alert, case, asset,
+# analyst, control, entity). Signals are NOT findings ("Anomaly != Finding").
+# Signals on the same target are grouped into a FINDING, which is triangulated across
+# independent evidence dimensions, then prioritised.
+#
+# Every signal declares:
+#   class      - execution_gap | negative_space | anomaly | peer_deviation | data_quality
+#   kind       - known   (rule encoding a documented supervisory concern, §3 / use cases)
+#                unknown (statistical / ML, surfaces previously unknown indicators, §3 last para)
+#   ps_ref     - SIH26157 clause it answers
+#   target     - level it attaches to (§4 FR-10: entities, controls, processes, alert samples)
+#   dimension  - the ONE evidence dimension it contributes to (prevents correlated signals
+#                from the same evidence being counted as independent corroboration)
+#   capabilities - which of the 8 supervisory capabilities it informs (weight 0-1)
+#   logic      - deterministic, explainable definition (thresholds live in params)
+#   rationale  - template rendered into the finding's explanation (§4 FR-11/14)
+
+capabilities:
+  TD:  Threat Detection
+  INV: Investigation
+  ESC: Escalation
+  IR:  Incident Response
+  SO:  Security Operations
+  GOV: Governance and Oversight
+  OD:  Operational Discipline
+  CR:  Cyber Resilience
+
+evidence_dimensions:
+  process:   "Workflow evidence — what analysts actually did (investigation events, notes, escalations)"
+  lifecycle: "Timing and completeness of the Alert->Ack->Investigate->Escalate->Respond->Close chain"
+  peer:      "Comparison with entities in the same peer group (sector x size band)"
+  temporal:  "Persistence / trend across reporting periods"
+  coverage:  "Expected-vs-observed evidence: assets, log sources, ATT&CK tactics, controls"
+  declared:  "Gap between self-reported KPIs/controls and observed evidence"
+  data_quality: "Completeness and integrity of the submission (gates confidence, never raises risk alone)"
+
+severity_rule: >
+  GUIDE carries no severity. severity = f(tactic stage, asset criticality, suspicion):
+  base by tactic (initial-access/execution/discovery=medium; privilege-escalation/credential-access/
+  lateral-movement/command-and-control/exfiltration=high; impact/ransomware=critical), +1 level if asset criticality>=3,
+  -1 if GUIDE SuspicionLevel is null and LastVerdict is benign. Clamped to [low, critical].
+
+signals:
+
+  # ---------------------------------------------------------------- EXECUTION GAPS
+  - id: EG01
+    name: Acknowledged but not investigated
+    class: execution_gap
+    kind: known
+    ps_ref: "§3 A(i)"
+    target: case
+    dimension: process
+    capabilities: {INV: 1.0, OD: 0.5}
+    logic: "case has acknowledge/close events but zero investigative actions (triage, enrich, scope_assets, query_logs) and severity >= medium"
+    params: {min_severity: medium}
+    rationale: "{case_id} ({priority}) was acknowledged and closed with no recorded investigative step."
+
+  - id: EG02
+    name: High-severity case closed unusually quickly
+    class: execution_gap
+    kind: known
+    ps_ref: "§3 A(ii); Use case (i)"
+    target: case
+    dimension: lifecycle
+    capabilities: {INV: 1.0, OD: 0.5}
+    logic: "time_to_close below max(floor_minutes[priority], p5 of peer-group distribution for same priority & category)"
+    params: {floor_minutes: {P1: 30, P2: 15, P3: 5}}
+    rationale: "{case_id} ({priority}, {category}) closed in {ttc} min; peer 5th percentile is {p5} min."
+
+  - id: EG03
+    name: Critical alert closed without escalation
+    class: execution_gap
+    kind: known
+    ps_ref: "§3 A(iii); Use case (iii)"
+    target: case
+    dimension: process
+    capabilities: {ESC: 1.0, IR: 0.5, GOV: 0.3}
+    logic: "priority P1 OR asset is_cii, disposition in (true_positive, undetermined), no escalation row"
+    rationale: "{case_id} affected {asset_id} (criticality {crit}) and was closed as {disposition} with no escalation record."
+
+  - id: EG04
+    name: Template-driven / repetitive investigations
+    class: execution_gap
+    kind: known
+    ps_ref: "§3 A(iv); Use case (vii)"
+    target: analyst
+    dimension: process
+    capabilities: {INV: 1.0, OD: 0.7}
+    logic: "share of an analyst's cases whose note text is near-duplicate (TF-IDF cosine >= 0.9 / identical note_hash) across different detectors, OR action-sequence entropy in bottom 5% of all analysts"
+    params: {sim_threshold: 0.9, min_cases: 10}
+    rationale: "{pct}% of {analyst}'s {n} cases share near-identical notes across unrelated alert types."
+
+  - id: EG05
+    name: Repeat alerts on same asset without root-cause remediation
+    class: execution_gap
+    kind: known
+    ps_ref: "Use case (ii)"
+    target: asset
+    dimension: temporal
+    capabilities: {IR: 1.0, CR: 0.7}
+    logic: ">= k true-positive/undetermined/open cases from the same detector on the same asset in the period lack both a root cause and remediation, and they are >= unresolved_share of that asset-detector's cases (systematic, not incidental)"
+    params: {k: 3, unresolved_share: 0.5}
+    rationale: "{asset_id} triggered {detector} {n} times in {days} days; no case recorded a root cause or remediation."
+
+  - id: EG06
+    name: Control deployed but not effectively monitored
+    class: execution_gap
+    kind: known
+    ps_ref: "§3 A(v)"
+    target: control
+    dimension: declared
+    capabilities: {SO: 1.0, GOV: 0.7, TD: 0.5}
+    logic: "declared_status=active AND (zero alerts attributed in period OR share of its alerts never attached to a case / never acknowledged > threshold)"
+    params: {unhandled_share: 0.5}
+    rationale: "{control_type} is declared active but {pct}% of its alerts were never acknowledged or triaged."
+
+  - id: EG07
+    name: Metric-driven behaviour (SLA gaming)
+    class: execution_gap
+    kind: known
+    ps_ref: "§3 A(vi); Use case (viii)"
+    target: entity
+    dimension: lifecycle
+    capabilities: {GOV: 1.0, OD: 1.0}
+    logic: "any of: (a) bunching of time_to_close just below SLA target (density ratio in [0.9,1.0]xSLA vs [1.0,1.1]xSLA > ratio); (b) SLA met but case reopened; (c) closure bursts in last 48h of period"
+    params: {bunching_ratio: 3.0}
+    rationale: "{pct}% of {entity} closures fall just inside the SLA target, {ratio}x the density just outside it."
+
+  - id: EG08
+    name: Self-reported KPI contradicted by evidence
+    class: execution_gap
+    kind: known
+    ps_ref: "§3 A (documented vs operational evidence)"
+    target: entity
+    dimension: declared
+    capabilities: {GOV: 1.0}
+    logic: "|reported - observed| / observed > tolerance for MTTD, MTTR, escalation rate, SLA compliance, coverage"
+    params: {tolerance: 0.25}
+    rationale: "{entity} reports {kpi} = {reported}; submitted records show {observed}."
+
+  - id: EG09
+    name: Bulk closure
+    class: execution_gap
+    kind: known
+    ps_ref: "§3 A(i), A(vi)"
+    target: analyst
+    dimension: process
+    capabilities: {OD: 1.0, INV: 0.5}
+    logic: ">= n cases closed by one actor within window_min with identical disposition and close_code"
+    params: {n: 20, window_min: 10}
+    rationale: "{analyst} closed {n} cases within {min} minutes, all as {disposition}."
+
+  - id: EG10
+    name: Escalation without response
+    class: execution_gap
+    kind: known
+    ps_ref: "§4 FR-4 (escalation weaknesses)"
+    target: case
+    dimension: lifecycle
+    capabilities: {ESC: 1.0, IR: 1.0}
+    logic: "escalation row exists but acknowledged_at is null or later than ack_limit (missing response on true positives is EG11)"
+    params: {ack_limit_min: {P1: 60, P2: 240}}
+    rationale: "{case_id} was escalated to {to_party} but had no acknowledgement or response action."
+
+  - id: EG11
+    name: True positive without remediation
+    class: execution_gap
+    kind: known
+    ps_ref: "§4 FR-4 (response weaknesses)"
+    target: case
+    dimension: process
+    capabilities: {IR: 1.0, CR: 0.5}
+    logic: "disposition=true_positive AND no remediation_actions AND no contain/eradicate/recover events"
+    rationale: "{case_id} was confirmed a true positive but shows no containment or remediation."
+
+  - id: EG12
+    name: Inconsistent triage of identical alerts
+    class: execution_gap
+    kind: known
+    ps_ref: "§4 FR-7 (suspicious operational patterns)"
+    target: entity
+    dimension: process
+    capabilities: {INV: 0.7, OD: 0.7}
+    logic: "same (detector, asset_type) pair dispositioned TP and FP within the same period by different analysts at rate > threshold"
+    params: {conflict_rate: 0.3}
+    rationale: "{detector} alerts on {asset_type} were closed as both true and false positive ({rate}% conflicting)."
+
+  # ---------------------------------------------------------------- NEGATIVE SPACE
+  - id: NS01
+    name: Silent critical assets
+    class: negative_space
+    kind: known
+    ps_ref: "§3 B(i); Use case (iv)"
+    target: asset
+    dimension: coverage
+    capabilities: {TD: 1.0, SO: 0.7}
+    logic: "criticality >= 3 AND declared_monitored AND alerts in period below peer expectation (Poisson lower tail p < alpha given peer rate for asset_type) or zero for >= n periods"
+    params: {alpha: 0.01, n_periods: 2}
+    rationale: "{asset_id} (criticality {crit}, declared monitored) produced {n} alerts; comparable assets in peers average {exp}."
+
+  - id: NS02
+    name: Absence of expected alert categories
+    class: negative_space
+    kind: known
+    ps_ref: "§3 B(ii), B(vi)"
+    target: entity
+    dimension: coverage
+    capabilities: {TD: 1.0}
+    logic: "ATT&CK tactics/categories observed in >= share of peer entities but absent at this entity across the period"
+    params: {peer_share: 0.75}
+    rationale: "No {tactic} alerts at {entity}; {k} of {n} peers report this category."
+
+  - id: NS03
+    name: Missing investigation records
+    class: negative_space
+    kind: known
+    ps_ref: "§3 B(iii)"
+    target: case
+    dimension: process
+    capabilities: {INV: 1.0, GOV: 0.5}
+    logic: "closed case with disposition in (true_positive, benign_positive) and zero investigation_events"
+    rationale: "{case_id} is closed as {disposition} with no investigation workflow record."
+
+  - id: NS04
+    name: Missing escalation activity
+    class: negative_space
+    kind: known
+    ps_ref: "§3 B(iii); Use case (ix)"
+    target: entity
+    dimension: peer
+    capabilities: {ESC: 1.0, GOV: 0.5}
+    logic: "escalations per 100 high/critical cases below peer lower fence (median - 3*MAD), including zero"
+    rationale: "{entity} escalated {rate} per 100 high-severity cases; peer median {med}."
+
+  - id: NS05
+    name: Unexpectedly low activity
+    class: negative_space
+    kind: known
+    ps_ref: "§3 B(iv); Use case (ix)"
+    target: entity
+    dimension: temporal
+    capabilities: {SO: 1.0, TD: 0.5}
+    logic: "alerts per monitored asset drops > drop_pct vs own trailing median, without matching peer drop"
+    params: {drop_pct: 0.5}
+    rationale: "{entity} alert volume per asset fell {pct}% vs its trailing median; peers changed {peer_pct}%."
+
+  - id: NS06
+    name: Monitoring blind spot (environment / log source)
+    class: negative_space
+    kind: known
+    ps_ref: "§3 B(v); Use case (vi)"
+    target: entity
+    dimension: coverage
+    capabilities: {TD: 1.0, CR: 0.7, SO: 0.5}
+    logic: "share of critical assets in an environment (it/ot/cloud) that produced any alert is below peers with that environment (robust z < -z_threshold)"
+    params: {z_threshold: 2.0}
+    rationale: "{entity} lists {n} {env} assets but no alerts originate from {env} log sources."
+
+  - id: NS07
+    name: Temporal collection gaps
+    class: negative_space
+    kind: known
+    ps_ref: "§3 B(v)"
+    target: entity
+    dimension: temporal
+    capabilities: {SO: 1.0, OD: 0.5}
+    logic: "runs of zero-alert hours longer than expected under the entity's own hourly rate (p < alpha), e.g. night/weekend shift gaps"
+    params: {alpha: 1.0e-6}
+    rationale: "{entity} had a {hours}h period with no alerts at all (expected ~{exp})."
+
+  # ---------------------------------------------------------------- ANOMALY (unknown indicators)
+  - id: AN01
+    name: Entity-period multivariate outlier
+    class: anomaly
+    kind: unknown
+    ps_ref: "§4 FR-7; §3 'previously unknown indicators'"
+    target: entity
+    dimension: peer
+    capabilities: {GOV: 0.5, SO: 0.5}
+    logic: "Isolation Forest over the entity-period feature vector (rates, latencies, mix, coverage). Explanation = the features with the largest robust z-scores (median/MAD) for that entity-period"
+    rationale: "{entity} is an outlier in {period}; main drivers: {top_features}."
+
+  - id: AN02
+    name: Analyst behaviour outlier
+    class: anomaly
+    kind: unknown
+    ps_ref: "§4 FR-7"
+    target: analyst
+    dimension: process
+    capabilities: {OD: 1.0, INV: 0.5}
+    logic: "Isolation Forest / robust z on analyst features (median TTC, FP-closure rate, actions per case, note length, cases per shift)"
+    rationale: "{analyst} deviates from colleagues on {top_features}."
+
+  - id: AN03
+    name: Trend break across periods
+    class: anomaly
+    kind: unknown
+    ps_ref: "§4 FR-16 (trend analysis)"
+    target: entity
+    dimension: temporal
+    capabilities: {GOV: 0.5, CR: 0.5}
+    logic: "single best split of the monthly KPI series (volume, FP rate, MTTR, escalation coverage, fast-closure rate, alerts per asset): robust effect size > 5 and relative change > 30%; plus single-period spikes"
+    rationale: "{kpi} at {entity} shifted from {before} to {after} in {period}."
+
+  - id: AN04
+    name: Workload inconsistent with activity
+    class: anomaly
+    kind: known
+    ps_ref: "Use case (ix)"
+    target: entity
+    dimension: peer
+    capabilities: {SO: 0.7, OD: 0.7}
+    logic: "cases handled per analyst-shift or investigation events per case far outside peer range given alert volume (robust z > 3)"
+    rationale: "{entity} handles {x} cases per analyst per day; peers {peer}."
+
+  # ---------------------------------------------------------------- PEER DEVIATION
+  - id: PD01
+    name: Peer deviation on supervisory KPIs
+    class: peer_deviation
+    kind: known
+    ps_ref: "§4 FR-8; Use case (v)"
+    target: entity
+    dimension: peer
+    capabilities: {GOV: 0.5, TD: 0.3, INV: 0.3, ESC: 0.3, IR: 0.3}
+    logic: "robust z (median/MAD) within peer group (sector x size_band) for each observed KPI; |z| > 3 flagged; falls back to sector-only or all-CSE baseline if group < 3 (cold-start, reported as lower confidence)"
+    rationale: "{entity}'s {kpi} is {z} MADs from its peer group median."
+
+  # ---------------------------------------------------------------- DATA QUALITY (gates, never raises risk alone)
+  - id: DQ01
+    name: Submission completeness / referential integrity
+    class: data_quality
+    kind: known
+    ps_ref: "§2; challenge 'incomplete evidence'"
+    target: entity
+    dimension: data_quality
+    capabilities: {GOV: 0.3}
+    logic: "share of null mandatory fields, orphan keys (alerts->missing cases), out-of-order timestamps, duplicate ids"
+    rationale: "{pct}% of {table} records fail integrity checks ({issues})."
+
+# ---------------------------------------------------------------- TRIANGULATION
+triangulation:
+  grouping: "signals are grouped into a finding by (target, capability); entity findings also absorb case/asset signals by roll-up"
+  independence: "count distinct evidence DIMENSIONS, not signals (correlated-signal mitigation)"
+  status:
+    corroborated:            ">= 3 supporting dimensions and no contradicting dimension"
+    partially_corroborated:  "2 supporting dimensions and no contradicting dimension"
+    ambiguous:               "1 supporting dimension, OR data_quality score < 0.6"
+    contradictory:           ">= 1 supporting AND >= 1 contradicting dimension (e.g. fast closure but full workflow evidence and peer-typical timing)"
+  routing: "ambiguous and contradictory go to a separate 'needs examiner judgement' queue — never auto-dismissed"
+
+# ---------------------------------------------------------------- PRIORITISATION
+prioritisation:
+  finding_score: >
+    score = impact x strength x corroboration x persistence x dq
+      impact        = capability weight x max asset criticality / 4   (entity findings: 1.0)
+      strength      = mean signal strength in [0,1] (calibrated tail probability or rule margin)
+      corroboration = {1: 0.4, 2: 0.7, 3: 0.9, 4+: 1.0} by supporting-dimension count
+      persistence   = 1 + 0.25 x (consecutive periods observed - 1), capped at 1.75
+      dq            = data-quality multiplier in [0.5, 1]
+    Every factor is stored with the finding for traceability (§4 FR-13).
+  entity_risk_indicator: >
+    Per capability: SRI_c = 100 x (1 - prod(1 - score_i)) over that entity's findings mapped to c (weighted).
+    Overall SRI = weighted mean of the 8 capability scores. Displayed with uncertainty band from dq.
+  review_queue:
+    levels: [entity, control, process, alert_sample]   # §4 FR-10
+    sampling: "top-k by score, plus stratified sample from contradictory/ambiguous queue"
+
+# ---------------------------------------------------------------- VALIDATION (§8)
+validation:
+  ground_truth: "injected weaknesses (data/ground_truth/injections.csv) with type, target, capability; hidden from pipeline"
+  metrics: [precision_at_k, recall_at_k, entity_ranking_ndcg, time_to_first_true_finding]
+  baselines:
+    random_sampling: "current manual practice — random sample of same size k"
+    kpi_dashboard:   "rank entities by conventional KPIs only (MTTR, SLA %) — shows what traditional reporting misses"
+  expert_loop: "supervisor accept/refine/dismiss decisions logged and used to recalibrate params (expert calibration)"

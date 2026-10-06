@@ -1,0 +1,68 @@
+# CyberLens — prototype evaluation corpus build plan (v0.1)
+# Real public data (GUIDE + ServiceNow) mapped into pseudo-CSE submissions,
+# plus a documented layer of injected weaknesses used ONLY as validation ground truth.
+
+sources:
+  guide:
+    path: data/raw/guide/GUIDE_Train.csv
+    url: https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction
+    licence: CDLA-Permissive-2.0
+    use: alerts, cases (IncidentId), detectors, categories, ATT&CK techniques, dispositions (IncidentGrade), remediation (ActionGrouped/Granular), assets (DeviceId/ResourceIdName)
+    drop_fields: [Sha256, IpAddress, Url, AccountSid, AccountUpn, AccountObjectId, AccountName, NetworkMessageId, EmailClusterId, RegistryKey, RegistryValueName, RegistryValueData, FileName, FolderPath, CountryCode, State, City]   # §2 data minimisation
+    processing: chunked (device has ~3 GB RAM) -> parquet partitioned by OrgId
+  servicenow:
+    path: data/raw/servicenow/
+    url: https://archive.ics.uci.edu/dataset/498/incident+management+process+enriched+event+log
+    licence: CC BY 4.0
+    use: empirical distributions by priority — time-to-resolve, time-to-close, state-transition gaps, reassignment_count, reopen_count, made_sla
+  attack:
+    path: data/reference/attack_*.csv
+    url: https://github.com/mitre-attack/attack-stix-data (v19.2)
+    use: expected tactic/technique coverage, technique -> data component / log source (negative space)
+
+pseudo_cse:
+  count: 12
+  selection: "GUIDE OrgIds ranked by incident count; take top orgs with >= 2,000 alerts, then assign to sectors so each peer group has >= 3 members"
+  sectors: {power_energy: 3, bfsi: 3, telecom: 3, transport: 3}
+  roster:   # chosen from 24 GUIDE orgs with >=3k alerts, >=100 devices, >=8 categories, >=25 detectors, >=14 active days
+    - {cse_id: CSE01, guide_org: 38, sector: power_energy, ot_environment: true}
+    - {cse_id: CSE02, guide_org: 34, sector: power_energy, ot_environment: true}
+    - {cse_id: CSE03, guide_org: 52, sector: power_energy, ot_environment: true}
+    - {cse_id: CSE04, guide_org: 3,  sector: bfsi, ot_environment: false}
+    - {cse_id: CSE05, guide_org: 8,  sector: bfsi, ot_environment: false}
+    - {cse_id: CSE06, guide_org: 56, sector: bfsi, ot_environment: false}
+    - {cse_id: CSE07, guide_org: 32, sector: telecom, ot_environment: false}
+    - {cse_id: CSE08, guide_org: 36, sector: telecom, ot_environment: false}
+    - {cse_id: CSE09, guide_org: 55, sector: telecom, ot_environment: false}
+    - {cse_id: CSE10, guide_org: 6,  sector: transport, ot_environment: true}
+    - {cse_id: CSE11, guide_org: 9,  sector: transport, ot_environment: true}
+    - {cse_id: CSE12, guide_org: 13, sector: transport, ot_environment: true}
+  size_band: "tercile of distinct assets within the 12"
+  periods: 6            # monthly, e.g. 2026-04 .. 2026-09
+  period_construction: >
+    GUIDE spans a short window, so each org's real alerts/incidents are kept intact and
+    re-based onto a 6-month calendar: incidents are block-bootstrapped per period
+    (whole incidents, never split; without replacement up to the pool size) with per-period volume drawn around the org's real rate.
+    Attributes are never altered by this step — only timestamps are shifted. Documented as derived.
+
+injections:
+  # each row: id, signal(s) it should trigger, target level, how it is planted, which CSEs/periods
+  - {id: INJ-FASTCLOSE,  expect: [EG02, EG07],      target: case,    how: "compress closed_at for 30% of P1/P2 cases to 1-4 min; pull 60% of SLA breaches to 90-99% of SLA target (gaming)",                      cse: [CSE03], periods: [4, 5, 6]}
+  - {id: INJ-NOESC,      expect: [EG03, NS04],      target: case,    how: "delete escalation rows for P1 / CII true positives",                        cse: [CSE09], periods: all}
+  - {id: INJ-TEMPLATE,   expect: [EG04, AN02],      target: analyst, how: "one analyst reuses 3 note templates across all detectors",                cse: [CSE05], periods: [3, 4, 5, 6]}
+  - {id: INJ-SILENT,     expect: [NS01, NS06],      target: asset,   how: "remove all alerts from 40% of criticality-4 OT assets (declared monitored)", cse: [CSE01], periods: all}
+  - {id: INJ-NOTACTIC,   expect: [NS02],            target: entity,  how: "drop all lateral-movement and exfiltration category alerts",               cse: [CSE10], periods: all}
+  - {id: INJ-REPEAT,     expect: [EG05, EG11],      target: asset,   how: "replay same detector on 5 assets weekly; close each without root cause/remediation", cse: [CSE08], periods: [2, 3, 4, 5, 6]}
+  - {id: INJ-KPI-LIE,    expect: [EG08],            target: entity,  how: "reported MTTR = 40% of observed; reported coverage 98% vs observed 70%",   cse: [CSE03, CSE11], periods: all}
+  - {id: INJ-BULK,       expect: [EG09],            target: analyst, how: "batch-close 60 low/medium cases as false_positive within 5 min at period end", cse: [CSE06], periods: [6]}
+  - {id: INJ-DEADCTRL,   expect: [EG06],            target: control, how: "declare NDR active; 80% of its alerts never acknowledged or cased",       cse: [CSE07], periods: all}
+  - {id: INJ-DROP,       expect: [NS05, AN03, NS07], target: entity, how: "remove 70% of alerts and 3 multi-day windows (collector outage) from period 5", cse: [CSE12], periods: [5]}
+  - {id: INJ-ESCNORESP,  expect: [EG10],            target: case,    how: "escalations with null acknowledgement and no containment",                cse: [CSE02], periods: [4, 5, 6]}
+  # Decoy: legitimately unusual but healthy behaviour -> should NOT become a corroborated finding
+  - {id: DECOY-FASTAUTO, expect: [],                target: case,    how: "8% of P2/P3 cases closed in 1-3 min by SOAR WITH full workflow + containment events (automation)", cse: [CSE04], periods: all, note: "tests 'Anomaly != Finding' and contradictory routing"}
+  - {id: CLEAN,          expect: [],                target: entity,  how: "no injections",                                                         cse: [CSE02_partial, CSE04, CSE06_partial], note: "control group"}
+
+outputs:
+  submissions: data/submissions/<cse_id>/<period>/{alerts,cases,investigation_events,escalations,dispositions,assets,controls,cse_profile}.csv
+  manifest: data/submissions/manifest.csv
+  ground_truth: data/ground_truth/injections.csv     # never read by the analytics pipeline

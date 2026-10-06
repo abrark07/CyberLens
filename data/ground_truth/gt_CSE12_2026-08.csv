@@ -1,0 +1,2 @@
+injection_id,cse_id,period,target_type,target_id,expected_signals
+INJ-DROP,CSE12,2026-08,entity,CSE12,NS05|AN03|NS07

@@ -1,0 +1,28 @@
+domain,order,tactic_id,shortname,name
+enterprise,1,TA0043,reconnaissance,Reconnaissance
+enterprise,2,TA0042,resource-development,Resource Development
+enterprise,3,TA0001,initial-access,Initial Access
+enterprise,4,TA0002,execution,Execution
+enterprise,5,TA0003,persistence,Persistence
+enterprise,6,TA0004,privilege-escalation,Privilege Escalation
+enterprise,7,TA0005,stealth,Stealth
+enterprise,8,TA0112,defense-impairment,Defense Impairment
+enterprise,9,TA0006,credential-access,Credential Access
+enterprise,10,TA0007,discovery,Discovery
+enterprise,11,TA0008,lateral-movement,Lateral Movement
+enterprise,12,TA0009,collection,Collection
+enterprise,13,TA0011,command-and-control,Command and Control
+enterprise,14,TA0010,exfiltration,Exfiltration
+enterprise,15,TA0040,impact,Impact
+ics,1,TA0108,initial-access,Initial Access
+ics,2,TA0104,execution,Execution
+ics,3,TA0110,persistence,Persistence
+ics,4,TA0111,privilege-escalation,Privilege Escalation
+ics,5,TA0103,evasion,Evasion
+ics,6,TA0102,discovery,Discovery
+ics,7,TA0109,lateral-movement,Lateral Movement
+ics,8,TA0100,collection,Collection
+ics,9,TA0101,command-and-control,Command and Control
+ics,10,TA0107,inhibit-response-function,Inhibit Response Function
+ics,11,TA0106,impair-process-control,Impair Process Control
+ics,12,TA0105,impact,Impact

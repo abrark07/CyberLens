@@ -1,0 +1,98 @@
+domain,technique_id,name,tactics,platforms,is_subtechnique,data_components,log_sources
+ics,T0881,Service Stop,inhibit-response-function,None,False,Command Execution|File Modification|OS API Execution|Process Creation|Process Termination|Service Metadata|Windows Registry Key Modification,Command|File|Process|Service|Windows Registry
+ics,T0836,Modify Parameter,impair-process-control,None,False,Application Log Content|Asset Inventory|Device Alarm|Network Traffic Content,Application Log|Asset|Network Traffic|Operational Databases
+ics,T0821,Modify Controller Tasking,execution,None,False,Application Log Content|Device Alarm|Software,Application Log|Asset|Operational Databases
+ics,T0887,Wireless Sniffing,discovery|collection,None,False,Network Traffic Flow,Network Traffic
+ics,T0829,Loss of View,impact,None,False,,
+ics,T1691.001,Command Message,inhibit-response-function,,True,Application Log Content|Network Traffic Flow|Process History/Live Data|Process Termination|Process/Event Alarm,Application Log|Network Traffic|Operational Databases|Process
+ics,T0800,Activate Firmware Update Mode,inhibit-response-function,None,False,Application Log Content|Device Alarm|Network Traffic Content,Application Log|Network Traffic|Operational Databases
+ics,T0831,Manipulation of Control,impact,None,False,,
+ics,T0814,Denial of Service,inhibit-response-function,None,False,Application Log Content|Network Traffic Content|Network Traffic Flow|Process History/Live Data,Application Log|Network Traffic|Operational Databases
+ics,T0894,System Binary Proxy Execution,evasion,None,False,Command Execution|Process Creation|Script Execution,Command|Process|Script
+ics,T0807,Command-Line Interface,execution,None,False,Application Log Content|Command Execution|Process Creation,Application Log|Command|Process
+ics,T0861,Point & Tag Identification,collection,None,False,Application Log Content|Network Traffic Content,Application Log|Network Traffic
+ics,T0816,Device Restart/Shutdown,inhibit-response-function,None,False,Application Log Content|Device Alarm|Network Traffic Content|Network Traffic Flow,Application Log|Network Traffic|Operational Databases
+ics,T0863,User Execution,execution,None,False,Application Log Content|Command Execution|File Access|Network Connection Creation|Network Traffic Content|Process Creation,Application Log|Command|File|Network Traffic|Process
+ics,T0860,Wireless Compromise,initial-access,None,False,Application Log Content|Logon Session Creation|Network Traffic Flow,Application Log|Logon Session|Network Traffic
+ics,T0858,Change Operating Mode,execution|evasion,None,False,Application Log Content|Device Alarm|Network Traffic Content,Application Log|Network Traffic|Operational Databases
+ics,T0878,Alarm Suppression,inhibit-response-function,None,False,Device Alarm|Network Traffic Flow|Process History/Live Data|Process/Event Alarm,Network Traffic|Operational Databases
+ics,T0868,Detect Operating Mode,collection,None,False,Network Traffic Content,Network Traffic
+ics,T0837,Loss of Protection,impact,None,False,,
+ics,T0801,Monitor Process State,collection,None,False,Application Log Content|Network Traffic Content,Application Log|Network Traffic
+ics,T0853,Scripting,execution,None,False,Command Execution|Module Load|Process Creation|Process Metadata|Script Execution,Command|Module|Process|Script
+ics,T0888,Remote System Information Discovery,discovery,None,False,File Access|Network Traffic Content|Network Traffic Flow|Process Creation,File|Network Traffic|Process
+ics,T0845,Program Upload,collection,None,False,Application Log Content|Network Traffic Content|Network Traffic Flow,Application Log|Network Traffic
+ics,T0819,Exploit Public-Facing Application,initial-access,None,False,Application Log Content|Network Traffic Content,Application Log|Network Traffic
+ics,T1691,Block Operational Technology Message,inhibit-response-function,,False,Application Log Content|Network Traffic Flow|Process History/Live Data|Process Termination|Process/Event Alarm,Application Log|Databases|Network Traffic|Operational Databases|Process
+ics,T0811,Data from Information Repositories,collection,None,False,Application Log Content|Logon Session Creation|Network Share Access,Application Log|Logon Session|Network Share
+ics,T0864,Transient Cyber Asset,initial-access,None,False,Application Log Content|Network Traffic Flow,Application Log|Network Traffic
+ics,T0873.001,Siemens Project File Format,persistence,,True,File Modification,File
+ics,T0835,Manipulate I/O Image,inhibit-response-function,None,False,Software,Asset
+ics,T0842,Network Sniffing,discovery,None,False,Command Execution|Process Creation,Command|Process
+ics,T0851,Rootkit,evasion|inhibit-response-function,None,False,Firmware Modification,Firmware
+ics,T0802,Automated Collection,collection,None,False,Command Execution|File Access|Network Traffic Content|Script Execution,Command|File|Network Traffic|Script
+ics,T1694,Insecure Credentials,persistence|lateral-movement,,False,Logon Session Creation|Network Traffic Content,Logon Session|Network Traffic
+ics,T1692.001,Command Message,evasion|impair-process-control,,True,Application Log Content|Network Traffic Content|Network Traffic Flow|Process History/Live Data|Process/Event Alarm,Application Log|Network Traffic|Operational Databases
+ics,T0809,Data Destruction,inhibit-response-function,None,False,Command Execution|File Deletion|File Modification|Process Creation,Command|File|Process
+ics,T0832,Manipulation of View,impact,None,False,,
+ics,T1692.002,Reporting Message,evasion|impair-process-control,,True,Device Alarm|Network Traffic Content|Network Traffic Flow|Windows Registry Key Modification,Network Traffic|Operational Databases|Windows Registry
+ics,T0872,Indicator Removal on Host,evasion,None,False,Command Execution|File Deletion|File Metadata|File Modification|OS API Execution|Process Creation|Windows Registry Key Deletion|Windows Registry Key Modification,Command|File|Process|Windows Registry
+ics,T0877,I/O Image,collection,None,False,Software,Asset
+ics,T1695.001,Serial COM,inhibit-response-function,,True,Application Log Content|Network Traffic Flow|Process History/Live Data|Process Termination|Process/Event Alarm,Application Log|Network Traffic|Operational Databases|Process
+ics,T1694.001,Default Credentials,persistence|lateral-movement,,True,Logon Session Creation|Network Traffic Content,Logon Session|Network Traffic
+ics,T0815,Denial of View,impact,None,False,,
+ics,T0843.003,Program Append,lateral-movement,,True,Application Log Content|Asset Inventory|Device Alarm|Network Traffic Content,Application Log|Asset|Operational Databases|Traffic
+ics,T0871,Execution through API,execution,None,False,OS API Execution,Process
+ics,T0846.001,Port Scan,discovery,,True,Network Connection Creation|Network Traffic Content|Network Traffic Flow|Process Creation,Network|Network Traffic|Process|Traffic
+ics,T0862,Supply Chain Compromise,initial-access,None,False,File Metadata,File
+ics,T0880,Loss of Safety,impact,None,False,,
+ics,T1695.002,Ethernet,inhibit-response-function,,True,Application Log Content|Network Traffic Flow|Process History/Live Data|Process Termination|Process/Event Alarm,Application Log|Databases|Network Traffic|Operational Databases|Process
+ics,T0828,Loss of Productivity and Revenue,impact,None,False,,
+ics,T0865,Spearphishing Attachment,initial-access,None,False,Application Log Content|File Creation|Network Traffic Content|Process Creation,Application Log|File|Network Traffic|Process
+ics,T0846.003,Multicast Discovery,discovery,,True,Network Traffic Content|Network Traffic Flow,Network Traffic|Traffic
+ics,T1693.001,System Firmware,persistence|inhibit-response-function|impair-process-control,,True,Application Log Content|Device Alarm|Firmware Modification|Network Traffic Content,Application Log|Firmware|Network Traffic|Operational Databases
+ics,T1694.002,Hardcoded Credentials,persistence|lateral-movement,,True,Logon Session Creation|Network Traffic Content,Logon Session|Network Traffic
+ics,T1695.003,Wi-Fi,inhibit-response-function,,True,Application Log Content|Network Traffic Flow|Process History/Live Data|Process Termination|Process/Event Alarm,Application Log|Databases|Network Traffic|Operational Databases|Process
+ics,T1693.002,Module Firmware,persistence|inhibit-response-function|impair-process-control,,True,Application Log Content|Device Alarm|Firmware Modification|Network Traffic Content,Application Log|Firmware|Network Traffic|Operational Databases
+ics,T0843.001,Download All,lateral-movement,,True,Application Log Content|Asset Inventory|Device Alarm|Network Traffic Content,Application Log|Asset|Operational Databases|Traffic
+ics,T0895,Autorun Image,execution,,False,Drive Creation|Process Creation,Drive|Process
+ics,T0817,Drive-by Compromise,initial-access,None,False,Application Log Content|File Creation|Network Connection Creation|Network Traffic Content|Process Creation,Application Log|File|Network Traffic|Process
+ics,T1691.002,Reporting Message,inhibit-response-function,,True,Application Log Content|Network Traffic Flow|Process History/Live Data|Process Termination|Process/Event Alarm,Application Log|Network Traffic|Operational Databases|Process
+ics,T1693,Modify Firmware,persistence|inhibit-response-function|impair-process-control,,False,Application Log Content|Device Alarm|Firmware Modification|Network Traffic Content,Application Log|Firmware|Network Traffic|Operational Databases
+ics,T0879,Damage to Property,impact,None,False,,
+ics,T0866,Exploitation of Remote Services,initial-access|lateral-movement,None,False,Application Log Content|Network Traffic Content,Application Log|Network Traffic
+ics,T0822,External Remote Services,initial-access,None,False,Application Log Content|Logon Session Metadata|Network Traffic Flow,Application Log|Logon Session|Network Traffic
+ics,T0806,Brute Force I/O,impair-process-control,None,False,Application Log Content|Network Traffic Content|Process History/Live Data,Application Log|Network Traffic|Operational Databases
+ics,T0830,Adversary-in-the-Middle,collection,None,False,Application Log Content|Network Traffic Content|Network Traffic Flow|Process Creation|Service Creation|Windows Registry Key Modification,Application Log|Network Traffic|Process|Service|Windows Registry
+ics,T0820,Exploitation for Evasion,evasion,None,False,Application Log Content,Application Log
+ics,T0827,Loss of Control,impact,None,False,,
+ics,T0874,Hooking,execution|privilege-escalation,None,False,OS API Execution|Process Metadata,Process
+ics,T0823,Graphical User Interface,execution,None,False,Command Execution|Logon Session Creation|Module Load|Process Creation,Command|Logon Session|Module|Process
+ics,T0848,Rogue Master,initial-access,None,False,Application Log Content|Asset Inventory|Device Alarm|Network Traffic Content|Network Traffic Flow,Application Log|Asset|Network Traffic|Operational Databases
+ics,T0834,Native API,execution,None,False,OS API Execution,Process
+ics,T0826,Loss of Availability,impact,None,False,,
+ics,T0882,Theft of Operational Information,impact,None,False,,
+ics,T0849,Masquerading,evasion,None,False,Command Execution|File Metadata|File Modification|Process Metadata|Scheduled Job Creation|Scheduled Job Modification|Service Creation|Service Modification,Command|File|Process|Scheduled Job|Service
+ics,T0843,Program Download,lateral-movement,None,False,Application Log Content|Asset Inventory|Device Alarm|Network Traffic Content,Application Log|Asset|Network Traffic|Operational Databases
+ics,T0847,Replication Through Removable Media,initial-access,None,False,Drive Creation|File Access|File Creation|Process Creation,Drive|File|Process
+ics,T0846.002,Broadcast Discovery,discovery,,True,Network Traffic Content|Network Traffic Flow,Network Traffic|Traffic
+ics,T0852,Screen Capture,collection,None,False,Command Execution|OS API Execution,Command|Process
+ics,T0859,Valid Accounts,persistence|lateral-movement,None,False,Logon Session Creation|Logon Session Metadata|User Account Authentication,Logon Session|User Account
+ics,T0890,Exploitation for Privilege Escalation,privilege-escalation,None,False,Application Log Content,Application Log
+ics,T0846,Remote System Discovery,discovery,None,False,File Access|Network Traffic Content|Network Traffic Flow|Process Creation,File|Network Traffic|Process
+ics,T0884,Connection Proxy,command-and-control,None,False,Network Traffic Content|Network Traffic Flow,Network Traffic
+ics,T0843.002,Online Edit,lateral-movement,,True,Application Log Content|Asset Inventory|Device Alarm|Network Traffic Content,Application Log|Asset|Operational Databases|Traffic
+ics,T0869,Standard Application Layer Protocol,command-and-control,None,False,Network Traffic Content|Network Traffic Flow,Network Traffic
+ics,T1692,Unauthorized Message,evasion|impair-process-control,,False,Network Traffic Content|Network Traffic Flow,Network Traffic|Traffic
+ics,T0886,Remote Services,initial-access|lateral-movement,None,False,Command Execution|Logon Session Creation|Module Load|Network Connection Creation|Network Share Access|Network Traffic Flow|Process Creation,Command|Logon Session|Module|Network Share|Network Traffic|Process
+ics,T0813,Denial of Control,impact,None,False,,
+ics,T0838,Modify Alarm Settings,inhibit-response-function,None,False,Application Log Content|Asset Inventory|Network Traffic Content|Process History/Live Data,Application Log|Asset|Network Traffic|Operational Databases
+ics,T0885,Commonly Used Port,command-and-control,None,False,Network Traffic Content|Network Traffic Flow,Network Traffic
+ics,T0873,Project File Infection,persistence,None,False,File Modification,File
+ics,T0840,Network Connection Enumeration,discovery,None,False,Command Execution|OS API Execution|Process Creation|Script Execution,Command|Process|Script
+ics,T0867,Lateral Tool Transfer,lateral-movement,None,False,Command Execution|File Creation|File Metadata|Network Share Access|Network Traffic Content|Network Traffic Flow|Process Creation,Command|File|Network Share|Network Traffic|Process
+ics,T0883,Internet Accessible Device,initial-access,None,False,Logon Session Metadata|Network Traffic Content|Network Traffic Flow,Logon Session|Network Traffic
+ics,T0893,Data from Local System,collection,None,False,Command Execution|File Access|OS API Execution|Process Creation|Script Execution,Command|File|Process|Script
+ics,T0892,Change Credential,inhibit-response-function,None,False,Device Alarm|Network Traffic Content,Network Traffic|Operational Databases
+ics,T1695,Block Communications,inhibit-response-function,,False,Application Log Content|Network Traffic Flow|Process History/Live Data|Process Termination|Process/Event Alarm,Application Log|Databases|Network Traffic|Operational Databases|Process
+ics,T0889,Modify Program,persistence,None,False,Application Log Content|Device Alarm|Network Traffic Content|Software,Application Log|Asset|Network Traffic|Operational Databases
