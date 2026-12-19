@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CyberLens architecture</title>
+<style>
+@page { size: A4; margin: 13mm 14mm 12mm; }
+:root { --ink:#17202c; --muted:#56657a; --line:#cfd7e2; --accent:#1f4a78; --warm:#9c2f2f; --soft:#eef2f7; }
+* { box-sizing:border-box; }
+body { font: 8.75pt/1.33 "Public Sans","Segoe UI",Arial,sans-serif; color:var(--ink); margin:0; }
+h1 { font: 600 17pt/1.15 Georgia,"Source Serif 4",serif; margin:0; }
+h2 { font-size:9.6pt; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); margin:9px 0 4px; border-bottom:1px solid var(--line); padding-bottom:2px; }
+p { margin:0 0 5px; }
+.sub { color:var(--muted); margin:3px 0 8px; font-size:9pt; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+ul { margin:0 0 5px; padding-left:14px; } li { margin-bottom:2px; }
+table { border-collapse:collapse; width:100%; font-size:8.1pt; margin:2px 0 5px; }
+th, td { border-bottom:1px solid var(--line); padding:2.5px 4px; text-align:left; vertical-align:top; }
+th { color:var(--muted); font-weight:600; }
+td.n { text-align:right; white-space:nowrap; }
+.box { background:var(--soft); border-left:3px solid var(--accent); padding:5px 8px; margin:4px 0 6px; }
+.page2 { break-before: page; }
+svg text { font-family:"Public Sans","Segoe UI",Arial,sans-serif; }
+.foot { color:var(--muted); font-size:7.8pt; margin-top:6px; }
+b.w { color:var(--warm); }
+</style></head><body>
+
+<h1>CyberLens — architecture</h1>
+<p class="sub">Supervisory Analytics Tool for SOC Assessment · SIH26157 (NTRO / NCIIPC) · Team Kernel Crew · fully offline, no AI service dependency</p>
+
+<h2>Purpose and stance</h2>
+<p>Critical Sector Entities (CSEs) send NCIIPC periodic exports of their SOC alerts, cases, analyst actions, escalations, closures and self-reported KPIs. CyberLens analyses these submissions to find <b>execution gaps</b> (controls exist, the work is not done) and <b>negative space</b> (evidence that should exist but does not), and tells a supervisor which entities, controls, processes and case samples to examine first. It is supervisory analytics, not a SOC or SIEM: it never sees live telemetry and never triages alerts for the entity. Its governing rule is <b>"an anomaly is not a finding"</b>: no single statistical signal becomes a finding until independent evidence corroborates it.</p>
+
+<h2>Architecture</h2>
+<svg viewBox="0 0 720 250" width="100%" role="img" aria-label="CyberLens pipeline">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#56657a"/></marker></defs>
+  <g font-size="10.5">
+    <rect x="4" y="18" width="128" height="74" rx="6" fill="#fff" stroke="#9aa9bb"/>
+    <text x="68" y="36" text-anchor="middle" font-weight="600">CSE submission</text>
+    <text x="68" y="52" text-anchor="middle" fill="#56657a" font-size="9">9 tables · CSV/JSON/ZIP</text>
+    <text x="68" y="65" text-anchor="middle" fill="#56657a" font-size="9">minimised, pseudonymised</text>
+    <text x="68" y="78" text-anchor="middle" fill="#56657a" font-size="9">Ed25519-signed manifest</text>
+    <line x1="132" y1="55" x2="156" y2="55" stroke="#56657a" marker-end="url(#a)"/>
+    <rect x="158" y="10" width="556" height="96" rx="8" fill="#eef2f7" stroke="#cfd7e2"/>
+    <text x="168" y="26" font-size="9" fill="#1f4a78" font-weight="600">ANALYTICS PIPELINE (python -m cyberlens.run · resumable stages · every stage written to a hash-chained audit log)</text>
+    <g font-size="9.5">
+      <rect x="168" y="36" width="92" height="58" rx="5" fill="#fff" stroke="#9aa9bb"/><text x="214" y="54" text-anchor="middle" font-weight="600">1 Ingest</text><text x="214" y="67" text-anchor="middle" font-size="8.5" fill="#56657a">schema, quality</text><text x="214" y="79" text-anchor="middle" font-size="8.5" fill="#56657a">gate, signature</text>
+      <rect x="268" y="36" width="92" height="58" rx="5" fill="#fff" stroke="#9aa9bb"/><text x="314" y="54" text-anchor="middle" font-weight="600">2 Lifecycle</text><text x="314" y="67" text-anchor="middle" font-size="8.5" fill="#56657a">Alert→Ack→Inv→</text><text x="314" y="79" text-anchor="middle" font-size="8.5" fill="#56657a">Esc→Resp→Close</text>
+      <rect x="368" y="36" width="92" height="58" rx="5" fill="#fff" stroke="#9aa9bb"/><text x="414" y="54" text-anchor="middle" font-weight="600">3 Signals</text><text x="414" y="67" text-anchor="middle" font-size="8.5" fill="#56657a">25 detectors</text><text x="414" y="79" text-anchor="middle" font-size="8.5" fill="#56657a">rules + statistics</text>
+      <rect x="468" y="36" width="114" height="58" rx="5" fill="#fff" stroke="#9c2f2f" stroke-width="1.6"/><text x="525" y="54" text-anchor="middle" font-weight="600">4 Triangulation</text><text x="525" y="67" text-anchor="middle" font-size="8.5" fill="#56657a">7 independent evidence</text><text x="525" y="79" text-anchor="middle" font-size="8.5" fill="#56657a">dimensions → status</text>
+      <rect x="590" y="36" width="116" height="58" rx="5" fill="#fff" stroke="#9aa9bb"/><text x="648" y="54" text-anchor="middle" font-weight="600">5 Prioritise</text><text x="648" y="67" text-anchor="middle" font-size="8.5" fill="#56657a">score, risk indicator,</text><text x="648" y="79" text-anchor="middle" font-size="8.5" fill="#56657a">review queues, sampling</text>
+      <line x1="260" y1="65" x2="266" y2="65" stroke="#56657a" marker-end="url(#a)"/><line x1="360" y1="65" x2="366" y2="65" stroke="#56657a" marker-end="url(#a)"/><line x1="460" y1="65" x2="466" y2="65" stroke="#56657a" marker-end="url(#a)"/><line x1="582" y1="65" x2="588" y2="65" stroke="#56657a" marker-end="url(#a)"/>
+    </g>
+    <line x1="436" y1="106" x2="436" y2="128" stroke="#56657a" marker-end="url(#a)"/>
+    <rect x="158" y="130" width="556" height="40" rx="6" fill="#fff" stroke="#9aa9bb"/>
+    <text x="168" y="147" font-weight="600">Warehouse</text><text x="168" y="161" font-size="8.8" fill="#56657a">Parquet per table / entity / month · DuckDB drill-down · findings keep every factor and source-record reference</text>
+    <line x1="436" y1="170" x2="436" y2="190" stroke="#56657a" marker-end="url(#a)"/>
+    <rect x="158" y="192" width="270" height="52" rx="6" fill="#fff" stroke="#9aa9bb"/>
+    <text x="168" y="209" font-weight="600">FastAPI service (localhost)</text><text x="168" y="223" font-size="8.8" fill="#56657a">JSON API · pipeline jobs · uploads · evidence packs</text><text x="168" y="236" font-size="8.8" fill="#56657a">examiner decisions (SQLite) → audit log</text>
+    <rect x="444" y="192" width="270" height="52" rx="6" fill="#fff" stroke="#9aa9bb"/>
+    <text x="454" y="209" font-weight="600">Web UI (React, pre-built, no CDN)</text><text x="454" y="223" font-size="8.8" fill="#56657a">overview · queues · entity · finding · case/asset/</text><text x="454" y="236" font-size="8.8" fill="#56657a">analyst/control · sampling · validation · pipeline</text>
+    <line x1="428" y1="218" x2="442" y2="218" stroke="#56657a" marker-end="url(#a)"/>
+    <rect x="4" y="130" width="128" height="114" rx="6" fill="#fff" stroke="#9aa9bb"/>
+    <text x="68" y="148" text-anchor="middle" font-weight="600">Config (YAML)</text>
+    <text x="14" y="164" font-size="8.6" fill="#56657a">schema.yaml — 9 tables,</text><text x="14" y="176" font-size="8.6" fill="#56657a">field provenance</text>
+    <text x="14" y="192" font-size="8.6" fill="#56657a">signals.yaml — 25 signals,</text><text x="14" y="204" font-size="8.6" fill="#56657a">thresholds, scoring</text>
+    <text x="14" y="220" font-size="8.6" fill="#56657a">trust/ — entity public</text><text x="14" y="232" font-size="8.6" fill="#56657a">keys for signatures</text>
+    <line x1="132" y1="160" x2="156" y2="100" stroke="#9aa9bb" stroke-dasharray="3 3"/>
+  </g>
+</svg>
+
+<div class="cols">
+<div>
+<h2>Signals (25)</h2>
+<table>
+<tr><th>Class</th><th>What it looks for</th></tr>
+<tr><td>Execution gap (12)</td><td>no investigation after acknowledgement; critical cases closed too fast or without escalation; templated notes; repeat alerts without root cause; controls whose alerts are ignored; SLA gaming; <b>self-reported KPIs contradicted by records</b>; bulk closure; escalation without response; true positives without remediation; inconsistent triage</td></tr>
+<tr><td>Negative space (7)</td><td>silent critical assets; attack categories peers see but the entity never does; missing investigation or escalation records; unexpectedly low activity; environment blind spots; collection gaps (Poisson test on zero-alert runs)</td></tr>
+<tr><td>Anomaly (4), peer (1), data quality (1)</td><td>Isolation Forest outliers, analyst outliers, trend breaks, workload mismatch; robust peer z-scores within sector; completeness and integrity</td></tr>
+</table>
+</div>
+<div>
+<h2>Triangulation: from signal to finding</h2>
+<p>Signals are grouped per target (entity, control, asset, analyst, case) and capability, then tested against <b>7 evidence dimensions</b>: workflow, lifecycle timing, peer comparison, persistence over time, coverage, declared-vs-observed, data quality. One evidence basis can support only one dimension.</p>
+<ul>
+<li><b>Corroborated</b>: ≥3 supporting dimensions (≥2 of them the target's own), none contradicting</li>
+<li><b>Partially corroborated</b>: 2 supporting dimensions</li>
+<li><b>Ambiguous</b> (1) and <b>contradictory</b> (evidence both ways) go to a "needs examiner judgement" queue. They are never scored as risk and never silently dropped.</li>
+</ul>
+<p>Score = impact × strength × corroboration × persistence × data quality. The <b>Supervisory Risk Indicator</b> (0–100) is computed per entity for 8 capabilities (detection, investigation, escalation, response, operations, governance, discipline, resilience).</p>
+</div>
+</div>
+
+<div class="page2"></div>
+<div class="cols">
+<div>
+<h2>Outputs for the supervisor</h2>
+<ul>
+<li><b>Review queues</b>: entities, controls, processes and case samples, each item with its evidence strip, priority arithmetic and source records. CSV export.</li>
+<li><b>What would change this finding</b>: for every finding, the status and score without each piece of evidence (leave-one-out) and the record that would clear it. Rule-based text only; nothing is model-generated.</li>
+<li><b>Assurance sampling</b>: a seeded random sample of the cases CyberLens did <i>not</i> flag, sized with the exact hypergeometric formula. A clean 58-case sample shows, at 95% confidence, that under 5% of unflagged cases are affected. This bounds the tool's own blind spots.</li>
+<li><b>Evidence pack</b>: one printable page per finding with source-file hashes, signature status and audit-chain position. Generating it is itself audit-logged.</li>
+<li><b>Examiner decisions</b>: accept / refine / dismiss with a note. Agreement per signal feeds threshold recalibration.</li>
+</ul>
+
+<h2>Data</h2>
+<p>No public dataset of SOC supervision submissions exists, so the evaluation corpus is built from <b>real</b> sources: Microsoft GUIDE security alerts with analyst verdicts (CDLA-2.0) and the UCI ServiceNow incident log (CC BY 4.0) for lifecycle timing, plus MITRE ATT&amp;CK v19.2. The corpus has 12 pseudo-CSEs in 4 sectors over 6 months: 854k alerts and 504k cases. Sector labels, asset criticality, declared controls, KPIs, notes and escalations are generated, and every field carries a provenance tag (real / derived / generated). Eleven weakness types and one decoy (legitimate fast automation) are planted as a hidden answer key. The analytics never read it.</p>
+
+<h2>Security, privacy and deployment</h2>
+<ul>
+<li><b>Offline</b>: Python + DuckDB + SQLite + a pre-built UI with bundled fonts. No outbound calls, no LLM. The air-gapped install comes from a local wheel folder. One-command start (<code>start.bat</code> / <code>start.sh</code>) or Docker.</li>
+<li><b>Data minimisation</b> (entity-side exporter): drops columns not in the schema, pseudonymises analysts with an HMAC salt held by the entity, and can replace free-text notes with fingerprints (repetition stays measurable).</li>
+<li><b>Integrity</b>: an Ed25519-signed manifest per submission. A file changed after signing is flagged and lowers that submission's data-quality weight. A hash-chained audit log covers every run, decision and export.</li>
+</ul>
+</div>
+<div>
+<h2>Validation</h2>
+<p>Results are measured against the planted answer key, alongside current practice:</p>
+<table>
+<tr><th>Measure</th><th class="n">CyberLens</th><th class="n">Baseline</th></tr>
+<tr><td>Real weaknesses in top-50 case sample / month</td><td class="n">98.7%</td><td class="n">random 1.7%</td></tr>
+<tr><td>…same signals, no triangulation</td><td class="n">30.3%</td><td class="n"></td></tr>
+<tr><td>Entity ranking AUC</td><td class="n">0.88</td><td class="n">KPI dashboard 0.28</td></tr>
+<tr><td>Cases reviewed to find 80% of weaknesses</td><td class="n">1.4%</td><td class="n">random 80%</td></tr>
+<tr><td>Decoy cases reported as weaknesses</td><td class="n">0 / 6,482</td><td class="n">single signal: all</td></tr>
+<tr><td>Rank correlation, thresholds ±20%</td><td class="n">≥ 0.93</td><td class="n"></td></tr>
+</table>
+<div class="box"><b>Beyond the planted answer key.</b> <b>Blind trials:</b> {{BLIND_SUMMARY}} <b>Null corpus</b> (same real data, nothing planted): {{NULL_SUMMARY}} A <b>blind examiner review</b> kit exports cases without CyberLens's verdict and scores agreement (Cohen's kappa).</div>
+
+<h2>Traceability to SIH26157</h2>
+<table>
+<tr><th>Requirement</th><th>Where</th></tr>
+<tr><td>Execution gaps, negative space</td><td>EG01–EG12, NS01–NS07 (<code>signals.py</code>)</td></tr>
+<tr><td>Entity risk indicators, 8 capabilities</td><td>Supervisory Risk Indicator (<code>prioritise.py</code>)</td></tr>
+<tr><td>Prioritise entities, controls, processes, alert samples</td><td>review queues + assurance sampling</td></tr>
+<tr><td>Explainability, traceability, drill-down</td><td>score factors, evidence strip, explain, case/asset/analyst/control pages</td></tr>
+<tr><td>Peer comparison</td><td>sector peer groups, robust z (PD01, NS02)</td></tr>
+<tr><td>Validation vs manual review</td><td><code>validate.py</code>, blind trials, blind review kit</td></tr>
+<tr><td>Offline, data minimisation, audit</td><td>exporter, signed manifests, audit chain</td></tr>
+</table>
+
+<h2>Limitations</h2>
+<ul>
+<li>Not yet run on real CSE submissions. Thresholds are set from the real GUIDE distributions and will need recalibration on the first real cycle; examiner decisions are recorded for exactly this.</li>
+<li>Behavioural layers (notes, escalations, KPIs) are simulated; weak plants (bottom third of strength) are mostly missed.</li>
+</ul>
+<p class="foot">Code, data card and full results: github.com/abrark07/CyberLens · docs/VALIDATION.md · docs/BLIND_TRIAL.md</p>
+</div>
+</div>
+</body></html>

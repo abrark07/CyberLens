@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CyberLens — 5 slides</title>
+<style>
+@page { size: 338.67mm 190.5mm; margin: 0; }
+:root { --ink:#16202b; --muted:#5a687b; --line:#d3dae4; --accent:#1f4a78; --warm:#a1322e; --soft:#eef2f7; --ok:#2d6a47; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Public Sans","Segoe UI",Arial,sans-serif; color:var(--ink); }
+.s { width:338.67mm; height:190.5mm; padding:13mm 16mm 11mm; position:relative; break-after:page; overflow:hidden; background:#fbfcfd; }
+.s:last-child { break-after:auto; }
+.k { font-size:11pt; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+h1 { font:600 30pt/1.1 Georgia,"Source Serif 4",serif; margin:4mm 0 4mm; max-width:270mm; }
+h2 { font:600 15.5pt/1.2 "Public Sans",Arial,sans-serif; margin:0 0 2mm; }
+p, li { font-size:14pt; line-height:1.42; } p { margin:0 0 3mm; }
+ul { margin:0; padding-left:5mm; } li { margin-bottom:1.6mm; }
+.muted { color:var(--muted); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9mm; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6mm; }
+.card { background:#fff; border:1px solid var(--line); border-radius:3mm; padding:4.5mm 5mm; }
+.card p, .card li { font-size:12.6pt; }
+.big { font:600 30pt/1 "Public Sans",Arial,sans-serif; color:var(--accent); }
+.big.w { color:var(--warm); }
+.cap { font-size:10.3pt; color:var(--muted); margin-top:1.5mm; }
+.shot { width:100%; border:1px solid var(--line); border-radius:2mm; display:block; }
+.foot { position:absolute; left:16mm; right:16mm; bottom:6mm; font-size:9pt; color:var(--muted); display:flex; justify-content:space-between; }
+.rule { border-left:4px solid var(--warm); padding:2mm 0 2mm 5mm; font-size:15pt; font-weight:600; margin:2mm 0 5mm; }
+table { border-collapse:collapse; width:100%; font-size:13pt; }
+td, th { padding:2.6mm 2mm; border-bottom:1px solid var(--line); text-align:left; }
+th { color:var(--muted); font-weight:600; font-size:10pt; }
+td.n { text-align:right; font-weight:600; white-space:nowrap; }
+.flow { display:flex; gap:3mm; align-items:stretch; margin:3mm 0 5mm; }
+.flow div { flex:1; background:#fff; border:1px solid var(--line); border-radius:2.5mm; padding:3mm; font-size:11.5pt; }
+.flow div b { display:block; font-size:12pt; margin-bottom:1mm; }
+.flow div.hl { border:2px solid var(--warm); }
+code { font-size:.92em; }
+</style></head><body>
+
+<!-- 1 -->
+<section class="s">
+  <div class="k">SIH26157 · NTRO / NCIIPC · Team Kernel Crew</div>
+  <h1>CyberLens: supervisory analytics that tells NCIIPC where a SOC only looks effective on paper</h1>
+  <div class="grid2" style="margin-top:6mm">
+    <div>
+      <h2>The supervisory problem</h2>
+      <ul>
+        <li>Critical Sector Entities report SOC activity and KPIs. Supervisors cannot read 500k cases a month.</li>
+        <li><b>Execution gaps</b>: the control exists, the work is not done (no escalation, closures too fast to be real, templated notes, KPIs that the records contradict).</li>
+        <li><b>Negative space</b>: evidence that should exist but does not (silent critical assets, attack categories never seen, collection gaps).</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Our stance</h2>
+      <div class="rule">An anomaly is not a finding.</div>
+      <p>CyberLens raises a concern only when independent kinds of evidence agree. Conflicting evidence goes to an examiner instead of being scored. Every number traces to source records. It runs fully offline with no AI service, and it supervises: it is not another SOC or SIEM.</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:9mm">
+    <div class="card"><div class="big">98.7%</div><div class="cap">of the top-50 sampled cases per month are real weaknesses, against 1.7% for random sampling</div></div>
+    <div class="card"><div class="big w">0 / 6,482</div><div class="cap">decoy cases (healthy automation that looks suspicious) reported as weaknesses</div></div>
+    <div class="card"><div class="big">1.4%</div><div class="cap">of cases reviewed to find 80% of the weaknesses, against 80% by random sampling</div></div>
+  </div>
+  <div class="foot"><span>CyberLens · github.com/abrark07/CyberLens</span><span>1 / 5</span></div>
+</section>
+
+<!-- 2 -->
+<section class="s">
+  <div class="k">How it works</div>
+  <h1 style="font-size:24pt">From a monthly submission to a prioritised, explainable review queue</h1>
+  <div class="flow">
+    <div><b>1 Ingest</b>9-table schema, quality gate, signed manifest check</div>
+    <div><b>2 Lifecycle</b>Alert → Ack → Investigate → Escalate → Respond → Close, with expected-but-missing stages</div>
+    <div><b>3 Signals</b>25 detectors: 12 execution gap, 7 negative space, 4 anomaly, peer, data quality</div>
+    <div class="hl"><b>4 Triangulate</b>7 evidence dimensions → corroborated / partial / ambiguous / contradictory</div>
+    <div><b>5 Prioritise</b>Score, risk indicator for 8 capabilities, review queues, assurance sample</div>
+  </div>
+  <div class="grid2">
+    <div>
+      <img class="shot" src="screenshots/01_overview.png" style="height:72mm; object-fit:cover; object-position:top">
+      <div class="cap">Overview: risk by entity × capability across six months</div>
+    </div>
+    <div>
+      <ul>
+        <li><b>Real data</b>: Microsoft GUIDE alerts with analyst verdicts and ServiceNow lifecycle timings across 12 entities, 4 sectors, 6 months (854k alerts, 504k cases).</li>
+        <li><b>Stack</b>: Python, DuckDB, Parquet, FastAPI and a pre-built React UI. One command to start, Docker optional, air-gap install from local wheels.</li>
+        <li><b>Audit</b>: every run, decision and export goes into a hash-chained log.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>CyberLens · architecture: docs/CyberLens_Architecture.pdf</span><span>2 / 5</span></div>
+</section>
+
+<!-- 3 -->
+<section class="s">
+  <div class="k">What makes it different</div>
+  <h1 style="font-size:24pt">Built for an examiner who has to defend every finding</h1>
+  <div class="grid3">
+    <div class="card"><h2>Decoy test</h2><p>We planted legitimate fast automation that looks like a weakness. All 6,482 cases trip a single-signal detector; CyberLens reports none and sends them to an examiner as contradictory.</p></div>
+    <div class="card"><h2>Claims vs records</h2><p>Self-reported KPIs are recomputed from the entity's own records. One entity claims a 2.1 h close time and 88% SLA compliance; its data shows 5.3 h and 68%.</p></div>
+    <div class="card"><h2>What would change it</h2><p>Each finding shows its status and score if each piece of evidence were removed, and the record that would clear it. The text is rule-based, never generated.</p></div>
+    <div class="card"><h2>Blind-spot sampling</h2><p>A seeded random sample of the cases CyberLens did not flag. If 58 of them are clean, under 5% of unflagged cases are affected, at 95% confidence.</p></div>
+    <div class="card"><h2>Evidence pack</h2><p>One printable page per finding, with source-file hashes, signature status and audit-chain position, ready to attach to a supervisory report.</p></div>
+    <div class="card"><h2>Signed, minimised data</h2><p>An entity-side tool drops unlisted fields, pseudonymises analysts with an entity-held key and signs the submission. Tampering is detected on receipt.</p></div>
+  </div>
+  <div class="foot"><span>CyberLens</span><span>3 / 5</span></div>
+</section>
+
+<!-- 4 -->
+<section class="s">
+  <div class="k">Evidence that it works</div>
+  <h1 style="font-size:24pt">Measured against planted weaknesses, and against plans it was never tuned on</h1>
+  <div class="grid2">
+    <div>
+      <table>
+        <tr><th>On the documented weaknesses</th><th style="text-align:right">CyberLens</th><th style="text-align:right">Today's practice</th></tr>
+        <tr><td>Real weaknesses in the top-50 case sample</td><td class="n">98.7%</td><td class="n">random 1.7%</td></tr>
+        <tr><td>Same signals without triangulation</td><td class="n">30.3%</td><td class="n"></td></tr>
+        <tr><td>Entity ranking AUC</td><td class="n">0.88</td><td class="n">KPI dashboard 0.28</td></tr>
+        <tr><td>Cases reviewed to find 80% of weaknesses</td><td class="n">1.4%</td><td class="n">random 80%</td></tr>
+        <tr><td>Rank correlation, thresholds moved ±20%</td><td class="n">≥ 0.93</td><td class="n"></td></tr>
+      </table>
+      <p class="muted" style="font-size:10.5pt;margin-top:3mm">The self-reported KPI dashboard ranks entities worse than chance: entities that misreport look best on paper.</p>
+    </div>
+    <div>
+      <div class="card" style="border-left:4px solid var(--warm)">
+        <h2>Reducing circularity</h2>
+        <p><b>Blind trials.</b> {{BLIND_SLIDE}}</p>
+        <p><b>Null corpus.</b> {{NULL_SLIDE}}</p>
+        <p><b>Blind examiner review.</b> A kit exports cases without CyberLens's verdict and scores agreement (Cohen's kappa) once examiners have marked them.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Full results: docs/VALIDATION.md · docs/BLIND_TRIAL.md</span><span>4 / 5</span></div>
+</section>
+
+<!-- 5 -->
+<section class="s">
+  <div class="k">Deployment and next steps</div>
+  <h1 style="font-size:24pt">Ready to pilot on one real submission cycle</h1>
+  <div class="grid2">
+    <div>
+      <h2>Deployable today</h2>
+      <ul>
+        <li>Offline: no outbound calls, bundled fonts, wheel-folder install. Runs on a single laptop.</li>
+        <li>Clone → <code>start.bat</code> → analysis of the bundled demo corpus → UI at localhost.</li>
+        <li>Upload real submissions (CSV, JSON or ZIP) from the UI; the pipeline runs in the background.</li>
+        <li>Automated tests and a CI run on every push.</li>
+      </ul>
+      <h2 style="margin-top:5mm">Honest limitations</h2>
+      <ul>
+        <li>Not yet run on real CSE submissions; thresholds will need a first-cycle recalibration (the examiner decisions record exactly that).</li>
+        <li>Behavioural layers (notes, escalations, KPIs) are simulated on top of real alerts.</li>
+      </ul>
+    </div>
+    <div>
+      <img class="shot" src="screenshots/18_finding_what_would_change.png" style="height:96mm; object-fit:cover; object-position:top">
+      <div class="cap">A finding: independent evidence, what would change it, priority arithmetic, examiner decision</div>
+    </div>
+  </div>
+  <div class="foot"><span>CyberLens · Team Kernel Crew</span><span>5 / 5</span></div>
+</section>
+</body></html>
