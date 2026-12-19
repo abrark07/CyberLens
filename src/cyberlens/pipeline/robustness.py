@@ -18,7 +18,7 @@ from .common import WAREHOUSE, ROOT, log_event
 from . import validate as V
 
 SCALES = [0.8, 0.9, 1.1, 1.2]
-DERIVED = {"signals.parquet", "findings.parquet", "rollups.parquet", "entity_evidence.parquet", "scored_findings.parquet",
+DERIVED = {"_signal_parts", "signals.parquet", "findings.parquet", "rollups.parquet", "entity_evidence.parquet", "scored_findings.parquet",
            "sri_capability.parquet", "sri_overall.parquet", "review_queues.parquet", "audit_log.jsonl", "validation"}
 
 

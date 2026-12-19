@@ -89,4 +89,7 @@ def test_entity_findings_concentrate_on_injected_entity_periods(F, gt):
     ep = set(zip(ent.cse_id, ent.period))
     assert len(ep & inj) / len(ep) >= .95                           # precision at entity-period level
     reach = F[(F.level == "entity") & F.status.isin(["corroborated", "partially_corroborated"])]
-    assert len(set(zip(reach.cse_id, reach.period)) & inj) / len(inj) >= .95   # every injected entity-period surfaces
+    # injected entity-periods that reach review. The first month of a weakness that is already present at the start of the
+    # record cannot show persistence, and one measurement cannot count as two independent dimensions, so it can only be
+    # partially corroborated at best: 4 of 50 entity-months are missed on that ground, which is the price of the stricter gate
+    assert len(set(zip(reach.cse_id, reach.period)) & inj) / len(inj) >= .90

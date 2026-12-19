@@ -30,7 +30,7 @@ capabilities:
 evidence_dimensions:
   process:   "Workflow evidence — what analysts actually did (investigation events, notes, escalations)"
   lifecycle: "Timing and completeness of the Alert->Ack->Investigate->Escalate->Respond->Close chain"
-  peer:      "Comparison with entities in the same peer group (sector x size band)"
+  peer:      "Comparison with the same sector where at least 3 other entities exist, otherwise with all other entities (12 entities, 3 per sector: mostly all entities)"
   temporal:  "Persistence / trend across reporting periods"
   coverage:  "Expected-vs-observed evidence: assets, log sources, ATT&CK tactics, controls"
   declared:  "Gap between self-reported KPIs/controls and observed evidence"
@@ -112,8 +112,8 @@ signals:
     target: control
     dimension: declared
     capabilities: {SO: 1.0, GOV: 0.7, TD: 0.5}
-    logic: "declared_status=active AND (zero alerts attributed in period OR share of its alerts never attached to a case / never acknowledged > threshold)"
-    params: {unhandled_share: 0.5}
+    logic: "declared_status=active AND (zero alerts attributed in period OR share of its alerts never attached to a case / never acknowledged > 50%, OR >= 10 points and > 3 robust SD above the same control type at peers)"
+    params: {unhandled_share: 0.5, peer_excess: 0.10, peer_z: 3.0, scale_floor: 0.05, min_alerts: 20}
     rationale: "{control_type} is declared active but {pct}% of its alerts were never acknowledged or triaged."
 
   - id: EG07

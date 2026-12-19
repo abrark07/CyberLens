@@ -25,6 +25,10 @@ from .signals import robust_z, META
 
 CAP_NAMES = load_yaml("signals.yaml")["capabilities"]
 MIN_CAP_W = 0.5
+import os
+# a roll-up is one of ~1,800 entity x month x signal-family comparisons per corpus: z=4 is roughly a Bonferroni-corrected 5% level
+ROLLUP_Z = float(os.environ.get("CYBERLENS_ROLLUP_Z", "4.0"))       # entity-level findings: the entity itself is the subject
+CONTEXT_Z = 2.5     # peer context attached to an individual case / asset / control, which has its own evidence to corroborate
 DQ_MIN = 0.6
 # KPI -> (capabilities, bad direction) used to map PD01 / AN03 / AN04 deviations onto capabilities
 KPI_CAP = {"fast_close_rate": (["INV", "OD"], +1), "sla_compliance": (["GOV"], -1), "esc_coverage": (["ESC"], -1),
@@ -112,9 +116,9 @@ def rollups(S: pd.DataFrame, F: pd.DataFrame, L: pd.DataFrame, expl: set) -> pd.
         for r in g.itertuples():
             ref = g[g.cse_id != r.cse_id].rate
             z = float(robust_z(pd.Series([r.rate]), ref).iloc[0]); med = float(ref.median())
-            sig = r.n > 0 and z > 2.5 and (r.rate > 1.5 * med or z > 6)
+            sig = r.n > 0 and z > CONTEXT_Z and (r.rate > 1.5 * med or z > 6)
             out.append({"cse_id": r.cse_id, "period": per, "signal_id": sid, "n": int(r.n), "denominator": int(r.denom), "rate": r.rate,
-                        "peer_median": med, "z": z, "significant": bool(sig),
+                        "peer_median": med, "z": z, "significant": bool(sig), "entity_significant": bool(sig and z > ROLLUP_Z),
                         "strength": float(np.clip(.3 + z / 10, .3, 1)) if sig else 0.0, "mean_signal_strength": r.strength})
     return pd.DataFrame(out)
 
@@ -127,7 +131,7 @@ def entity_findings(S, R, F, dq, L, expl):
         for c in caps_of(r):
             ev.append((r["cse_id"], r["period"], c, r["dimension"], +1, r["strength"], r["signal_id"], r["rationale"], [r["signal_uid"]], basis_of(r["signal_id"], kpi)))
     sig_uids = S[S.target_type != "entity"].groupby(["cse_id", "period", "signal_id"]).signal_uid.apply(list)
-    for r in R[R.significant].itertuples():
+    for r in R[R.entity_significant].itertuples():
         m = META[r.signal_id]
         note = (f"{r.n} {m['name'].lower()} signals ({r.rate:.1%} of {m['class'].replace('_', ' ')} base) vs peer median "
                 f"{r.peer_median:.1%} (z={r.z:+.1f})")
@@ -137,8 +141,10 @@ def entity_findings(S, R, F, dq, L, expl):
         for c in [c for c, w in m["capabilities"].items() if w >= MIN_CAP_W]:
             ev.append((r.cse_id, r.period, c, "peer", +1, r.strength, r.signal_id + ":rate", note, [], ROLL_BASIS.get(r.signal_id, r.signal_id)))
             if systemic:   # the volume of target-level records is itself substantial evidence in the signal's own dimension
+                # same measurement as the peer roll-up above (rate and volume come from the same records), so it shares the
+                # roll-up's evidence basis and cannot count as a second independent dimension
                 ev.append((r.cse_id, r.period, c, m["dimension"], +1, r.mean_signal_strength, r.signal_id,
-                           f"systemic: {r.n} of {r.denominator} eligible ({r.rate:.0%})", uids[:200], "records:" + r.signal_id))
+                           f"systemic: {r.n} of {r.denominator} eligible ({r.rate:.0%})", uids[:200], ROLL_BASIS.get(r.signal_id, r.signal_id)))
     E = pd.DataFrame(ev, columns=["cse_id", "period", "capability", "dimension", "polarity", "strength", "source", "note", "signal_uids", "basis"])
     # contradiction check: where many fast closures are explained by documented automation, an entity-level
     # 'closes too fast' reading (EG07 / PD01 fast_close_rate / AN03) is contradicted by process evidence
@@ -191,7 +197,39 @@ def entity_findings(S, R, F, dq, L, expl):
                                              for r in g.sort_values("strength", ascending=False).itertuples()][:25]),
                      "rationale": f"{CAP_NAMES[cap]} at {cse} ({per}): " + "; ".join(f"[{r.dimension}] {r.note}" for r in top.head(4).itertuples())
                                   + ("" if not len(cond) else " — BUT " + "; ".join(g[g.polarity < 0].note.unique()))})
-    return pd.DataFrame(rows), E
+    return add_trajectory(pd.DataFrame(rows), periods), E
+
+
+def add_trajectory(ENT: pd.DataFrame, periods: list) -> pd.DataFrame:
+    """Group consecutive actionable periods of one (entity, capability) into an EPISODE and label how it unfolds.
+
+    A deviation that is present, unchanged, from the first period on and for most of the record is a STANDING
+    deviation: it may be a long-standing control gap or simply a structural trait of that organisation (estate,
+    sector, size) that the peer group does not capture. Data alone cannot tell the two apart, so such findings are
+    labelled and sent to the examiner as one episode instead of as one new risk per month. An episode that begins
+    after the first period is NEW: a change against the entity's own past, the strongest kind of supervisory signal."""
+    ENT = ENT.copy()
+    pidx = {p: i for i, p in enumerate(periods)}
+    act = ENT[ENT.status.isin(["corroborated", "partially_corroborated"])]
+    ep_of, info = {}, {}
+    for (cse, cap), g in act.groupby(["cse_id", "capability"]):
+        ps = sorted(g.period, key=pidx.get); k = 0; start = ps[0]; prev = None; members = []
+        def close(members, start):
+            nonlocal k
+            k += 1; eid = f"EP-{cse}-{cap}-{k}"
+            n = len(members); first = pidx[members[0]] == 0
+            traj = "standing" if (first and n >= 4) else ("new" if not first else "emerging")
+            for m in members: ep_of[(cse, m, cap)] = eid
+            info[eid] = (members[0], members[-1], n, traj)
+        for p in ps:
+            if prev is not None and pidx[p] != pidx[prev] + 1:
+                close(members, start); members = []; start = p
+            members.append(p); prev = p
+        close(members, start)
+    ENT["episode_id"] = [ep_of.get((c, p, k)) for c, p, k in zip(ENT.cse_id, ENT.period, ENT.capability)]
+    for col, i in (("episode_start", 0), ("episode_end", 1), ("episode_periods", 2), ("trajectory", 3)):
+        ENT[col] = ENT.episode_id.map(lambda e: info[e][i] if e in info else None)
+    return ENT
 
 
 # entity-level evidence that speaks to the same concern as a target-level signal (context for that target)

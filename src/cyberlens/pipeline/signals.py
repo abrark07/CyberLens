@@ -242,15 +242,31 @@ def asset_control_signals(L, F, rows):
                                                                right_on=["cse_id", "period", "source_control_id"], how="left")
     ctl["n"] = ctl.n.fillna(0)
     alerting_share = ctl.assign(a=ctl.n > 0).groupby(["period", "control_type"]).a.mean()
+    ctl["unh"] = np.maximum(ctl.unacked.fillna(0), ctl.uncased.fillna(0))
+    # peer baseline of the unhandled share per period and control type (other entities' controls of the same type that alerted)
+    pb = {(per, ct): g for (per, ct), g in ctl[ctl.n >= P["EG06"]["min_alerts"]].groupby(["period", "control_type"])}
     for r in ctl.itertuples():
-        unh = max(r.unacked if not pd.isna(r.unacked) else 0, r.uncased if not pd.isna(r.uncased) else 0)
+        unh = r.unh
         if r.n == 0 and alerting_share.get((r.period, r.control_type), 0) >= .5:
             emit(rows, "EG06", "control", r.control_id, r.cse_id, r.period, .7,
                  f"{r.control_type} is declared active but produced no alerts this period, unlike most peers.", {"alerts": 0})
-        elif r.n > 0 and unh > P["EG06"]["unhandled_share"]:
+            continue
+        if r.n <= 0: continue
+        absolute = unh > P["EG06"]["unhandled_share"]
+        # peer-relative: a smaller share is still a finding when comparable controls elsewhere handle (almost) all of theirs,
+        # so a control that is only half-ignored is not hidden by a fixed 50% cut-off
+        relative, med = False, float("nan")
+        g = pb.get((r.period, r.control_type))
+        if g is not None and r.n >= P["EG06"]["min_alerts"]:
+            ref = g[g.cse_id != r.cse_id].unh
+            if len(ref) >= 3:
+                med = float(ref.median()); scale = max(float((ref - med).abs().median() * 1.4826), P["EG06"]["scale_floor"])
+                relative = unh >= med + P["EG06"]["peer_excess"] and (unh - med) / scale > P["EG06"]["peer_z"]
+        if absolute or relative:
             emit(rows, "EG06", "control", r.control_id, r.cse_id, r.period, .5 + .5 * unh,
-                 f"{r.control_type} is declared active but {unh:.0%} of its {int(r.n)} alerts were never acknowledged or triaged.",
-                 {"alerts": int(r.n), "unhandled_share": round(unh, 3)})
+                 f"{r.control_type} is declared active but {unh:.0%} of its {int(r.n)} alerts were never acknowledged or triaged"
+                 + ("" if not relative or np.isnan(med) else f" (comparable controls at peers: {med:.0%})") + ".",
+                 {"alerts": int(r.n), "unhandled_share": round(unh, 3), "peer_median": None if np.isnan(med) else round(med, 3)})
     # NS01 silent critical assets — Poisson expectation from peers' rate for same asset type, over consecutive silent periods
     mon = assets[assets.declared_monitored.astype(bool) & (assets.criticality >= 3)]
     cnt = al.groupby(["cse_id", "period", "asset_id"]).size().rename("n").reset_index()
