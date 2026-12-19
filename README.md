@@ -1,5 +1,7 @@
 # CyberLens — Evidence-Driven Supervisory Analytics (SIH26157 · SAT-SA)
 
+[![pipeline-and-tests](https://github.com/abrark07/CyberLens/actions/workflows/ci.yml/badge.svg)](https://github.com/abrark07/CyberLens/actions/workflows/ci.yml)
+
 Team Kernel Crew · Smart India Hackathon 2026 · NTRO / NCIIPC
 
 CyberLens helps NCIIPC supervisors analyse periodic SOC alert and case-management submissions
@@ -12,8 +14,14 @@ It runs fully offline. It is a supervisory analytics capability, not a SOC/SIEM.
 **Windows:** double-click `start.bat`. **Linux/macOS:** `bash start.sh`. **Docker:** `docker compose up --build`.
 Then open <http://127.0.0.1:8000>.
 
-The script installs the Python dependencies, analyses the submissions in `data/submissions/` on first run
-(3–6 minutes) and starts the server. The web UI is pre-built in `frontend/dist`, so Node.js is not needed to run it.
+The repository ships with the complete demo corpus (72 signed monthly submissions from 12 entities, about 150 MB in
+`data/submissions/`) and the pre-built web UI (`frontend/dist/`), so a fresh clone runs with no downloads and no Node.js.
+The script installs the Python dependencies, analyses the submissions on first run (about 2–6 minutes, depending on
+the machine) and starts the server.
+Figures in this README and in `docs/VALIDATION.md` were produced with Python 3.13, pandas 2.3.3, numpy 2.5,
+scikit-learn 1.9, duckdb 2.0. Other library versions give the same conclusions with small differences in the last
+digit (for example entity AUC 0.872 instead of 0.877).
+
 For an air-gapped machine, run `pip download -r requirements.txt -d wheels` on a connected machine and copy the
 `wheels/` folder across; the start scripts install from it automatically.
 
@@ -24,8 +32,20 @@ pip install -r requirements.txt
 export PYTHONPATH=src            # Windows: set PYTHONPATH=src
 python -m cyberlens.run          # full analysis pipeline
 python -m cyberlens.api          # API + web UI on http://127.0.0.1:8000  (API docs at /docs)
-python -m pytest -q              # 58 tests: pipeline steps 1-6 + API
+python -m pytest -q              # 74 tests: pipeline steps, advancements, validation tools and API (run the pipeline first)
 ```
+
+## Submission documents
+
+| Deliverable | File |
+|---|---|
+| 2-page architecture | [`docs/CyberLens_Architecture.pdf`](docs/CyberLens_Architecture.pdf) |
+| 5-slide technical presentation | [`docs/CyberLens_Slides.pdf`](docs/CyberLens_Slides.pdf) |
+| 2-minute demo video | [`docs/CyberLens_demo.mp4`](docs/CyberLens_demo.mp4) (voice-over script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)) |
+| Validation report | [`docs/VALIDATION.md`](docs/VALIDATION.md), blind trials: [`docs/BLIND_TRIAL.md`](docs/BLIND_TRIAL.md) |
+
+The PDFs are rendered from `docs/src/*.html` by `python docs/src/render.py`, which fills in the blind-trial figures from
+`docs/blind_trial.json`, so the documents cannot drift from the results.
 
 ## Screenshots
 
@@ -112,13 +132,19 @@ CyberLens/
 │   ├── schema.yaml         CSE submission schema: 9 tables, field-level provenance
 │   ├── signals.yaml        25 signals, capabilities, triangulation, scoring, validation
 │   ├── corpus.yaml         how the evaluation corpus is built, and which weaknesses are injected
-│   └── trust/              public keys of entities allowed to sign submissions (generated, not committed)
-├── scripts/dataprep/       one-off steps that turn the raw GUIDE / ServiceNow downloads into data/interim
-├── tests/                  one module per pipeline step, plus signed-submission, sampling and API tests
+│   └── trust/              public keys of the demo entities that sign the committed submissions
+├── scripts/
+│   ├── dataprep/           one-off steps that turn the raw GUIDE / ServiceNow downloads into data/interim
+│   ├── validation/         blind_trial.py (random plans + null corpus), blind_review.py (blind examiner review kit)
+│   └── demo_video/         films docs/CyberLens_demo.mp4 from the running app
+├── tests/                  one module per pipeline step, plus signed-submission, sampling, API and validation-tool tests
+├── .github/workflows/      CI: runs the full pipeline on the committed corpus, then the tests
 ├── docs/
-│   ├── VALIDATION.md       generated validation report
+│   ├── CyberLens_Architecture.pdf, CyberLens_Slides.pdf, CyberLens_demo.mp4, DEMO_SCRIPT.md   submission documents
+│   ├── VALIDATION.md, BLIND_TRIAL.md, robustness.json, blind_trial.json                     validation results
+│   ├── src/                HTML sources of the PDFs and render.py
 │   └── screenshots/        UI screenshots
-└── data/                   see data/README.md  (only reference/ and ground_truth/ are committed)
+└── data/                   see data/README.md  (submissions/, reference/ and ground_truth/ are committed)
 ```
 
 ## Run the analytics pipeline
@@ -148,11 +174,27 @@ Every stage appends to a hash-chained audit log (`common.verify_audit_log()` det
 
 | | CyberLens | Current practice / conventional reporting |
 |---|---|---|
-| Alert-sample precision @50 per period | **98.7%** | random sampling 1.7% · SLA-breach audit sampling 0% |
+| Alert-sample precision @50 per period | **98.7%** | random sampling 1.7% · SLA-breach audit sampling 0% · same signals without triangulation 30.3% |
 | Entity ranking AUC (weak vs clean entity-periods) | **0.88** | observed-KPI dashboard 0.55 · self-reported-KPI dashboard 0.28 |
 | Injected weakness types detected by a signal | **11 / 11** | — |
 | Legitimate automation decoy | **100% routed to examiner as contradictory** | — |
 | Review load | ~130 items / period from ~84k cases | — |
+
+### Beyond the planted answer key
+
+Planting weaknesses and then detecting them is circular, so two further checks are included
+(`scripts/validation/blind_trial.py`, full results in [`docs/BLIND_TRIAL.md`](docs/BLIND_TRIAL.md)):
+
+- **Blind trials.** Six random plans put each of the 11 weakness types in an entity it was never developed against, at a
+  random strength, with detector thresholds frozen. **57 of 66** planted weaknesses reached a review queue: every one of
+  the 53 not drawn from the weakest third of the strength range, and 4 of the 13 that were. Entity-ranking AUC was
+  0.73–0.95 (median 0.89), against 0.47 for the self-reported KPI dashboard. The detection limit is real: a control
+  whose alerts are ignored is found from roughly 50% ignored, not at 25–40%.
+- **Null corpus.** The same real data with nothing planted gives 43 corroborated entity-level findings in 72
+  entity-months. These are either genuine patterns in the GUIDE data or false alarms; they bound the false-alarm load.
+- **Blind examiner review.** `scripts/validation/blind_review.py export` produces a shuffled pack of flagged,
+  needs-judgement and unflagged cases with CyberLens's verdicts removed; `score` reports agreement and Cohen's kappa once
+  examiners have marked them. This is the check that removes the remaining circularity, and it needs people.
 
 ### What sets this prototype apart
 
