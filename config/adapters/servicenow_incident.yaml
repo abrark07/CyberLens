@@ -1,0 +1,45 @@
+# ServiceNow incident table export (CSV or JSON) -> CyberLens cases, dispositions and escalations.
+# Column names follow the standard `incident` table; edit the right-hand names to match local field names.
+# Not tested against a live ServiceNow instance, only against an export with these columns.
+description: "ServiceNow incidents (one row per incident). Alerts and workflow events must come from the detection tool and the activity log."
+tables:
+  cases:
+    source: incident.csv
+    columns:
+      case_id: number
+      opened_at: opened_at
+      priority: priority
+      assigned_group: assignment_group
+      assignee_id: assigned_to
+      status: state
+      reassignment_count: reassignment_count
+      reopen_count: reopen_count
+    values:
+      priority: {"1": P1, "2": P2, "3": P3, "4": P4, "5": P4, "1 - Critical": P1, "2 - High": P2, "3 - Moderate": P3, "4 - Low": P4}
+      status: {New: open, "In Progress": in_progress, "On Hold": in_progress, Resolved: resolved, Closed: closed}
+  dispositions:
+    source: incident.csv
+    only_if_not_null: closed_at
+    columns:
+      case_id: number
+      closed_at: closed_at
+      closed_by: closed_by
+      close_code: close_code
+      disposition: close_code
+    values:
+      disposition: {"Solved (Permanently)": true_positive, "Solved (Work Around)": true_positive, "Not Solved": undetermined, "Closed/Resolved by Caller": benign_positive, "False Positive": false_positive, Duplicate: duplicate}
+  escalations:
+    source: incident.csv
+    only_if_not_null: escalated_at
+    columns:
+      escalation_id: number
+      case_id: number
+      escalated_at: escalated_at
+      from_tier: escalated_from
+      to_party: escalated_to
+      reason: escalation_reason
+    id_suffix: "-ESC"
+    values:
+      from_tier: {L1: L1, L2: L2, L3: L3}
+      to_party: {L2: L2, L3: L3, IR: IR_team, CISO: CISO, "CERT-In": CERT_In, NCIIPC: NCIIPC, Vendor: vendor}
+      reason: {severity: severity, scope: scope, cii: cii_impact, regulatory: regulatory, expertise: expertise}

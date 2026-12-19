@@ -1,0 +1,45 @@
+# Splunk Enterprise Security — notable events export (CSV) -> CyberLens alerts and cases.
+# Column names follow the standard notable-event export; edit the right-hand names to match local field names.
+# Not tested against a live Splunk instance, only against an export with these columns.
+description: "Splunk ES notable events (one row per notable). Each notable becomes an alert; each distinct event group becomes a case."
+tables:
+  alerts:
+    source: notable_events.csv
+    columns:
+      alert_id: event_id
+      created_at: _time
+      detector_id: rule_id
+      alert_title: rule_name
+      category: mitre_tactic
+      mitre_techniques: mitre_technique_id
+      severity: urgency
+      asset_id: dest
+      case_id: incident_id
+      acknowledged_at: review_time
+    values:
+      severity: {informational: low, low: low, medium: medium, high: high, critical: critical}
+    constants: {source_control_id: "splunk-es", log_source: "splunk"}
+  cases:
+    source: notable_events.csv
+    group_by: incident_id              # one case per distinct incident id; first row's values are used
+    columns:
+      case_id: incident_id
+      opened_at: _time
+      priority: urgency
+      assignee_id: owner
+      status: status_label
+    values:
+      priority: {informational: P4, low: P4, medium: P3, high: P2, critical: P1}
+      status: {new: open, "in progress": in_progress, pending: in_progress, resolved: resolved, closed: closed}
+  dispositions:
+    source: notable_events.csv
+    group_by: incident_id
+    only_if_not_null: closed_time
+    columns:
+      case_id: incident_id
+      closed_at: closed_time
+      closed_by: owner
+      close_code: disposition_label
+      disposition: disposition_label
+    values:
+      disposition: {"true positive": true_positive, "false positive": false_positive, benign: benign_positive, duplicate: duplicate, undetermined: undetermined}
