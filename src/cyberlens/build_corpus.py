@@ -7,15 +7,22 @@ Outputs  data/submissions/<CSE>/<YYYY-MM>/*.csv.gz   (what the analytics pipelin
 Resumable per CSE:  python build_corpus.py [CSE01 CSE02 ...] [--force]
 """
 from __future__ import annotations
+import os
 import sys, hashlib, json, pathlib
 import warnings; warnings.filterwarnings("ignore", category=DeprecationWarning)
 import numpy as np, pandas as pd, yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CFG = yaml.safe_load(open(ROOT / "config/corpus.yaml"))
+# blind trials (scripts/validation/blind_trial.py) swap in a different injection plan and write to a scratch folder;
+# the analytics never see either the plan or the answer key
+if os.environ.get("CYBERLENS_INJECTIONS"):
+    CFG["injections"] = yaml.safe_load(open(os.environ["CYBERLENS_INJECTIONS"]))["injections"]
+_OUT = os.environ.get("CYBERLENS_CORPUS_OUT")
 ROSTER = {r["cse_id"]: r for r in CFG["pseudo_cse"]["roster"]}
 PERIODS = ["2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"]
-SUB = ROOT / "data/submissions"; GT = ROOT / "data/ground_truth"
+SUB = pathlib.Path(_OUT) / "submissions" if _OUT else ROOT / "data/submissions"
+GT = pathlib.Path(_OUT) / "ground_truth" if _OUT else ROOT / "data/ground_truth"
 GZ = {"method": "gzip", "compresslevel": 3, "mtime": 0}   # deterministic bytes -> stable sha256 across machines
 
 ALERTS = pd.read_parquet(ROOT / "data/interim/guide_alerts_selected.parquet")
@@ -274,32 +281,37 @@ def finalize(c, s, cse, period, rng):
 
 
 # ---------------------------------------------------------------- injections
+class _Plan(dict):
+    """Injection plan lookup: an injection missing from the plan (e.g. in a blind trial) is simply inactive."""
+    def __missing__(self, key): return None
+
 def inj_active(inj, cse, pi):
+    if inj is None: return False
     return cse in inj.get("cse", []) and (inj.get("periods") == "all" or (pi + 1) in inj.get("periods", []))
 
 
 def apply_alert_injections(s, cse, pi, period, inv, controls, rng, gt, state):
-    I = {i["id"]: i for i in CFG["injections"]}
+    I = _Plan({i["id"]: i for i in CFG["injections"]})
     if inj_active(I["INJ-SILENT"], cse, pi):
         if "silent" not in state:
             cand = inv[(inv.environment == "ot") & (inv.criticality == 4) & inv.declared_monitored & ~inv.asset_id.str.contains("-X")]
-            state["silent"] = list(cand.sample(frac=.4, random_state=1).asset_id)
+            state["silent"] = list(cand.sample(frac=I["INJ-SILENT"].get("strength", .4), random_state=1).asset_id)
         s = s[~s.asset_id.isin(state["silent"])]
         gt += [("INJ-SILENT", cse, period, "asset", x) for x in state["silent"]]
     if inj_active(I["INJ-NOTACTIC"], cse, pi):
         s = s[~s.category.isin(["LateralMovement", "Exfiltration"])]
         gt.append(("INJ-NOTACTIC", cse, period, "entity", cse))
     if inj_active(I["INJ-DROP"], cse, pi):
-        p0 = pd.Timestamp(period + "-01"); keep = rng.random(len(s)) > .7
+        p0 = pd.Timestamp(period + "-01"); keep = rng.random(len(s)) > I["INJ-DROP"].get("strength", .7)
         for d in rng.choice(range(0, 27), 3, replace=False):
             keep &= ~((s.created_at >= p0 + pd.Timedelta(days=int(d))) & (s.created_at < p0 + pd.Timedelta(days=int(d) + 2))).to_numpy()
         s = s[keep]; gt.append(("INJ-DROP", cse, period, "entity", cse))
     if inj_active(I["INJ-DEADCTRL"], cse, pi):
         ctl = f"{cse}-CT-NDR" if (controls.control_type == "ndr").any() else f"{cse}-CT-IDS_IPS"
         state.setdefault("deadctl", ctl)
-        s = s.copy(); s["_uncased"] = (s.source_control_id == ctl) & (rng.random(len(s)) < .8)
+        s = s.copy(); s["_uncased"] = (s.source_control_id == ctl) & (rng.random(len(s)) < I["INJ-DEADCTRL"].get("strength", .8))
         gt.append(("INJ-DEADCTRL", cse, period, "control", ctl))
-    if inj_active(I["INJ-REPEAT"], cse, pi):
+    if inj_active(I["INJ-REPEAT"], cse, pi) and "repeat_tpl" in state:
         if "repeat" not in state:
             srv = inv[inv.asset_type.isin(["server", "database"]) & (inv.criticality >= 2) & ~inv.asset_id.str.contains("-X")]
             state["repeat"] = list(srv.sample(5, random_state=2).asset_id)
@@ -318,12 +330,12 @@ def apply_alert_injections(s, cse, pi, period, inv, controls, rng, gt, state):
 
 
 def apply_case_injections(c, cse, pi, period, rng, gt, state):
-    I = {i["id"]: i for i in CFG["injections"]}
+    I = _Plan({i["id"]: i for i in CFG["injections"]})
     pend = pd.Timestamp(period + "-01") + pd.offsets.MonthEnd(0)
     if "_uncased_keys" in state:   # DEADCTRL: cases whose every alert was un-cased disappear
         c = c[~c.case_key.isin(state.pop("_uncased_keys"))].copy()
     if inj_active(I["INJ-FASTCLOSE"], cse, pi):
-        m = c.priority.isin(["P1", "P2"]) & (rng.random(len(c)) < .3)
+        m = c.priority.isin(["P1", "P2"]) & (rng.random(len(c)) < I["INJ-FASTCLOSE"].get("strength", .3))
         c.loc[m, "ttr_min"] = rng.uniform(1, 4, m.sum()); c.loc[m, "ack_min"] = 0.5
         c.loc[m, "n_inv"] = 0
         late = ~m & (c.ttr_min > c.sla_target_min) & (rng.random(len(c)) < .6)   # SLA gaming: pull breaches just under target
@@ -332,6 +344,7 @@ def apply_case_injections(c, cse, pi, period, rng, gt, state):
         gt.append(("INJ-FASTCLOSE", cse, period, "entity", cse))
     if inj_active(I["INJ-NOESC"], cse, pi):
         m = (c.priority.eq("P1") | c.any_cii.fillna(False)) & c.disposition.isin(["true_positive", "undetermined"]) & c.escalate
+        if "strength" in I["INJ-NOESC"]: m &= rng.random(len(c)) < I["INJ-NOESC"]["strength"]   # partial suppression (trials only)
         c.loc[m, "escalate"] = False
         gt += [("INJ-NOESC", cse, period, "case", x) for x in c.loc[m, "case_id"]]
         gt.append(("INJ-NOESC", cse, period, "entity", cse))
@@ -351,7 +364,7 @@ def apply_case_injections(c, cse, pi, period, rng, gt, state):
         gt.append(("INJ-BULK", cse, period, "analyst", an))
         gt += [("INJ-BULK", cse, period, "case", x) for x in c.loc[m, "case_id"]]
     if inj_active(I["INJ-ESCNORESP"], cse, pi):
-        m = c.escalate & (rng.random(len(c)) < .4)
+        m = c.escalate & (rng.random(len(c)) < I["INJ-ESCNORESP"].get("strength", .4))
         c.loc[m, ["esc_ack_null", "no_response"]] = True
         gt += [("INJ-ESCNORESP", cse, period, "case", x) for x in c.loc[m, "case_id"]]
     if inj_active(I["INJ-REPEAT"], cse, pi):
@@ -383,9 +396,11 @@ def profile(cse, period, alerts, cases, esc, disp, inv, culture, rng, gt, pi):
     rep = {k: v * rng.uniform(.9, 1.1) for k, v in obs.items()}
     rep["mttr"] = obs["mttr"] * rng.uniform(.8, 1.0)                    # mild, normal optimism
     rep["cov"] = min(.99, obs["cov"] * rng.uniform(1.0, 1.15))           # everyone over-states coverage a bit
-    I = {i["id"]: i for i in CFG["injections"]}
+    I = _Plan({i["id"]: i for i in CFG["injections"]})
     if inj_active(I["INJ-KPI-LIE"], cse, pi):
-        rep["mttr"] = obs["mttr"] * .4; rep["cov"] = .98; rep["sla"] = min(.99, obs["sla"] + .2)
+        k = I["INJ-KPI-LIE"].get("strength", 1.0)                       # 1.0 = the documented lie; smaller = subtler
+        rep["mttr"] = obs["mttr"] * (1 - .6 * k); rep["cov"] = min(.99, obs["cov"] + (.98 - obs["cov"]) * k)
+        rep["sla"] = min(.99, obs["sla"] + .2 * k)
         gt.append(("INJ-KPI-LIE", cse, period, "entity", cse))
     return pd.DataFrame([dict(cse_id=cse, period=period, sector=r["sector"], size_band=None,
                               soc_model=["in_house", "mssp", "hybrid"][int(r["guide_org"]) % 3], analyst_headcount=culture["headcount"],
@@ -454,5 +469,6 @@ if __name__ == "__main__":
     gts = sorted(GT.glob("gt_*.csv"))
     if gts: pd.concat([pd.read_csv(f) for f in gts]).to_csv(GT / "injections.csv", index=False)
     # every pseudo-CSE signs its own submissions, as a real entity would with `python -m cyberlens.exporter pack`
+    if _OUT: sys.exit(0)                                   # trial corpora are not signed (and must not touch the real keys)
     from cyberlens.exporter import sign_corpus
     print("signed submissions:", sign_corpus(SUB, ROOT / "data/keys", ROOT / "config/trust"))

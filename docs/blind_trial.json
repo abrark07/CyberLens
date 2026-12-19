@@ -1,0 +1,2029 @@
+{
+ "seed": 2026,
+ "summary": {
+  "trials": 6,
+  "planted": 66,
+  "found": 57,
+  "by_strength": {
+   "all-or-nothing": {
+    "planted": 24,
+    "found": 24
+   },
+   "moderate": {
+    "planted": 16,
+    "found": 16
+   },
+   "strong": {
+    "planted": 13,
+    "found": 13
+   },
+   "weak (bottom third of range)": {
+    "planted": 13,
+    "found": 4
+   }
+  },
+  "auc_median": 0.89085,
+  "auc_min": 0.7286,
+  "auc_max": 0.9498,
+  "null_corroborated_entity_findings": 43,
+  "null_entity_periods": 72
+ },
+ "results": [
+  {
+   "entity_periods": 72,
+   "clean_entity_periods": 72,
+   "corroborated_entity_findings_on_clean": 43,
+   "actionable_entity_findings_on_clean": 151,
+   "clean_entity_periods_with_a_corroborated_finding": 21,
+   "corroborated_case_findings": 699,
+   "summary": "null corpus: 43 corroborated entity findings in 72 entity-months; 699 corroborated case findings",
+   "name": "null",
+   "plan": [],
+   "seconds": null
+  },
+  {
+   "entity_periods": 72,
+   "clean_entity_periods": 47,
+   "corroborated_entity_findings_on_clean": 13,
+   "actionable_entity_findings_on_clean": 73,
+   "clean_entity_periods_with_a_corroborated_finding": 9,
+   "corroborated_case_findings": 3069,
+   "weaknesses": [
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE07",
+     "target_level": "analyst",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE07",
+     "target_level": "case",
+     "targets": 60,
+     "detected_by_a_signal": 0.85,
+     "corroborated": 0.0,
+     "reached_review": 0.85
+    },
+    {
+     "injection": "INJ-DEADCTRL",
+     "cses": "CSE11",
+     "target_level": "control",
+     "targets": 4,
+     "detected_by_a_signal": 0.0,
+     "corroborated": 0.0,
+     "reached_review": 0.0
+    },
+    {
+     "injection": "INJ-DROP",
+     "cses": "CSE02",
+     "target_level": "entity",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-ESCNORESP",
+     "cses": "CSE05",
+     "target_level": "case",
+     "targets": 3461,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.188,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE06",
+     "target_level": "case",
+     "targets": 1171,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE06",
+     "target_level": "entity",
+     "targets": 5,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.2,
+     "reached_review": 0.8
+    },
+    {
+     "injection": "INJ-KPI-LIE",
+     "cses": "CSE09",
+     "target_level": "entity",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 0.0
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE11",
+     "target_level": "case",
+     "targets": 240,
+     "detected_by_a_signal": 0.983,
+     "corroborated": 0.154,
+     "reached_review": 0.983
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE11",
+     "target_level": "entity",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.833,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-NOTACTIC",
+     "cses": "CSE02",
+     "target_level": "entity",
+     "targets": 4,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-REPEAT",
+     "cses": "CSE09",
+     "target_level": "asset",
+     "targets": 25,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-SILENT",
+     "cses": "CSE11",
+     "target_level": "asset",
+     "targets": 35,
+     "detected_by_a_signal": 0.8,
+     "corroborated": 0.6,
+     "reached_review": 0.8
+    },
+    {
+     "injection": "INJ-TEMPLATE",
+     "cses": "CSE09",
+     "target_level": "analyst",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.667,
+     "reached_review": 1.0
+    }
+   ],
+   "entity_auc": 0.8877,
+   "entity_hit_at_3": 0.7222,
+   "kpi_reported_auc": 0.4289,
+   "summary": "AUC 0.89, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 13 in 47",
+   "name": "T1",
+   "plan": [
+    {
+     "id": "INJ-NOESC",
+     "expect": [
+      "EG03",
+      "NS04"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE11"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.694
+    },
+    {
+     "id": "INJ-FASTCLOSE",
+     "expect": [
+      "EG02",
+      "EG07"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE06"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.149
+    },
+    {
+     "id": "INJ-SILENT",
+     "expect": [
+      "NS01",
+      "NS06"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE11"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.495
+    },
+    {
+     "id": "INJ-KPI-LIE",
+     "expect": [
+      "EG08"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE09"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.301
+    },
+    {
+     "id": "INJ-DEADCTRL",
+     "expect": [
+      "EG06"
+     ],
+     "target": "control",
+     "cse": [
+      "CSE11"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.409
+    },
+    {
+     "id": "INJ-DROP",
+     "expect": [
+      "NS05",
+      "AN03",
+      "NS07"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE02"
+     ],
+     "periods": [
+      6
+     ],
+     "strength": 0.76
+    },
+    {
+     "id": "INJ-ESCNORESP",
+     "expect": [
+      "EG10"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE05"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.389
+    },
+    {
+     "id": "INJ-NOTACTIC",
+     "expect": [
+      "NS02"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE02"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-TEMPLATE",
+     "expect": [
+      "EG04",
+      "AN02"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE09"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-REPEAT",
+     "expect": [
+      "EG05",
+      "EG11"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE09"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-BULK",
+     "expect": [
+      "EG09"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE07"
+     ],
+     "periods": [
+      3
+     ]
+    }
+   ],
+   "seconds": null
+  },
+  {
+   "entity_periods": 72,
+   "clean_entity_periods": 38,
+   "corroborated_entity_findings_on_clean": 7,
+   "actionable_entity_findings_on_clean": 63,
+   "clean_entity_periods_with_a_corroborated_finding": 4,
+   "corroborated_case_findings": 4487,
+   "weaknesses": [
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE07",
+     "target_level": "analyst",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE07",
+     "target_level": "case",
+     "targets": 60,
+     "detected_by_a_signal": 0.883,
+     "corroborated": 0.0,
+     "reached_review": 0.883
+    },
+    {
+     "injection": "INJ-DEADCTRL",
+     "cses": "CSE06",
+     "target_level": "control",
+     "targets": 4,
+     "detected_by_a_signal": 0.0,
+     "corroborated": 0.0,
+     "reached_review": 0.0
+    },
+    {
+     "injection": "INJ-DROP",
+     "cses": "CSE09",
+     "target_level": "entity",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-ESCNORESP",
+     "cses": "CSE09",
+     "target_level": "case",
+     "targets": 363,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.16,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE05",
+     "target_level": "case",
+     "targets": 2901,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE05",
+     "target_level": "entity",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-KPI-LIE",
+     "cses": "CSE08",
+     "target_level": "entity",
+     "targets": 5,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 0.8
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE07",
+     "target_level": "case",
+     "targets": 54,
+     "detected_by_a_signal": 0.944,
+     "corroborated": 0.074,
+     "reached_review": 0.944
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE07",
+     "target_level": "entity",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.833,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-NOTACTIC",
+     "cses": "CSE11",
+     "target_level": "entity",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-REPEAT",
+     "cses": "CSE05",
+     "target_level": "asset",
+     "targets": 20,
+     "detected_by_a_signal": 0.8,
+     "corroborated": 0.8,
+     "reached_review": 0.8
+    },
+    {
+     "injection": "INJ-SILENT",
+     "cses": "CSE12",
+     "target_level": "asset",
+     "targets": 70,
+     "detected_by_a_signal": 0.8,
+     "corroborated": 0.6,
+     "reached_review": 0.8
+    },
+    {
+     "injection": "INJ-TEMPLATE",
+     "cses": "CSE11",
+     "target_level": "analyst",
+     "targets": 4,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.75,
+     "reached_review": 1.0
+    }
+   ],
+   "entity_auc": 0.894,
+   "entity_hit_at_3": 0.9444,
+   "kpi_reported_auc": 0.3607,
+   "summary": "AUC 0.89, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 7 in 38",
+   "name": "T2",
+   "plan": [
+    {
+     "id": "INJ-NOESC",
+     "expect": [
+      "EG03",
+      "NS04"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE07"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.478
+    },
+    {
+     "id": "INJ-FASTCLOSE",
+     "expect": [
+      "EG02",
+      "EG07"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE05"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.189
+    },
+    {
+     "id": "INJ-SILENT",
+     "expect": [
+      "NS01",
+      "NS06"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE12"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.453
+    },
+    {
+     "id": "INJ-KPI-LIE",
+     "expect": [
+      "EG08"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE08"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.678
+    },
+    {
+     "id": "INJ-DEADCTRL",
+     "expect": [
+      "EG06"
+     ],
+     "target": "control",
+     "cse": [
+      "CSE06"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.263
+    },
+    {
+     "id": "INJ-DROP",
+     "expect": [
+      "NS05",
+      "AN03",
+      "NS07"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE09"
+     ],
+     "periods": [
+      2
+     ],
+     "strength": 0.491
+    },
+    {
+     "id": "INJ-ESCNORESP",
+     "expect": [
+      "EG10"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE09"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.063
+    },
+    {
+     "id": "INJ-NOTACTIC",
+     "expect": [
+      "NS02"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE11"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-TEMPLATE",
+     "expect": [
+      "EG04",
+      "AN02"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE11"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-REPEAT",
+     "expect": [
+      "EG05",
+      "EG11"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE05"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-BULK",
+     "expect": [
+      "EG09"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE07"
+     ],
+     "periods": [
+      2
+     ]
+    }
+   ],
+   "seconds": null
+  },
+  {
+   "entity_periods": 72,
+   "clean_entity_periods": 36,
+   "corroborated_entity_findings_on_clean": 7,
+   "actionable_entity_findings_on_clean": 35,
+   "clean_entity_periods_with_a_corroborated_finding": 4,
+   "corroborated_case_findings": 23544,
+   "weaknesses": [
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE12",
+     "target_level": "analyst",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE12",
+     "target_level": "case",
+     "targets": 60,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-DEADCTRL",
+     "cses": "CSE12",
+     "target_level": "control",
+     "targets": 5,
+     "detected_by_a_signal": 0.0,
+     "corroborated": 0.0,
+     "reached_review": 0.0
+    },
+    {
+     "injection": "INJ-DROP",
+     "cses": "CSE04",
+     "target_level": "entity",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-ESCNORESP",
+     "cses": "CSE01",
+     "target_level": "case",
+     "targets": 2841,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.15,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE04",
+     "target_level": "case",
+     "targets": 21476,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE04",
+     "target_level": "entity",
+     "targets": 4,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-KPI-LIE",
+     "cses": "CSE06",
+     "target_level": "entity",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 0.667
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE07",
+     "target_level": "case",
+     "targets": 68,
+     "detected_by_a_signal": 0.941,
+     "corroborated": 0.074,
+     "reached_review": 0.942
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE07",
+     "target_level": "entity",
+     "targets": 5,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-NOTACTIC",
+     "cses": "CSE08",
+     "target_level": "entity",
+     "targets": 4,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-REPEAT",
+     "cses": "CSE05",
+     "target_level": "asset",
+     "targets": 25,
+     "detected_by_a_signal": 0.8,
+     "corroborated": 0.8,
+     "reached_review": 0.8
+    },
+    {
+     "injection": "INJ-SILENT",
+     "cses": "CSE12",
+     "target_level": "asset",
+     "targets": 27,
+     "detected_by_a_signal": 0.667,
+     "corroborated": 0.333,
+     "reached_review": 0.666
+    },
+    {
+     "injection": "INJ-TEMPLATE",
+     "cses": "CSE11",
+     "target_level": "analyst",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.833,
+     "reached_review": 1.0
+    }
+   ],
+   "entity_auc": 0.9498,
+   "entity_hit_at_3": 0.8889,
+   "kpi_reported_auc": 0.3927,
+   "summary": "AUC 0.95, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 7 in 36",
+   "name": "T3",
+   "plan": [
+    {
+     "id": "INJ-NOESC",
+     "expect": [
+      "EG03",
+      "NS04"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE07"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.654
+    },
+    {
+     "id": "INJ-FASTCLOSE",
+     "expect": [
+      "EG02",
+      "EG07"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE04"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.345
+    },
+    {
+     "id": "INJ-SILENT",
+     "expect": [
+      "NS01",
+      "NS06"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE12"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.3
+    },
+    {
+     "id": "INJ-KPI-LIE",
+     "expect": [
+      "EG08"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE06"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.557
+    },
+    {
+     "id": "INJ-DEADCTRL",
+     "expect": [
+      "EG06"
+     ],
+     "target": "control",
+     "cse": [
+      "CSE12"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.251
+    },
+    {
+     "id": "INJ-DROP",
+     "expect": [
+      "NS05",
+      "AN03",
+      "NS07"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE04"
+     ],
+     "periods": [
+      2
+     ],
+     "strength": 0.436
+    },
+    {
+     "id": "INJ-ESCNORESP",
+     "expect": [
+      "EG10"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE01"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.318
+    },
+    {
+     "id": "INJ-NOTACTIC",
+     "expect": [
+      "NS02"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE08"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-TEMPLATE",
+     "expect": [
+      "EG04",
+      "AN02"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE11"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-REPEAT",
+     "expect": [
+      "EG05",
+      "EG11"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE05"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-BULK",
+     "expect": [
+      "EG09"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE12"
+     ],
+     "periods": [
+      2
+     ]
+    }
+   ],
+   "seconds": null
+  },
+  {
+   "entity_periods": 72,
+   "clean_entity_periods": 29,
+   "corroborated_entity_findings_on_clean": 6,
+   "actionable_entity_findings_on_clean": 46,
+   "clean_entity_periods_with_a_corroborated_finding": 4,
+   "corroborated_case_findings": 7040,
+   "weaknesses": [
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE10",
+     "target_level": "analyst",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE10",
+     "target_level": "case",
+     "targets": 60,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-DEADCTRL",
+     "cses": "CSE05",
+     "target_level": "control",
+     "targets": 4,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.75,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-DROP",
+     "cses": "CSE02",
+     "target_level": "entity",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-ESCNORESP",
+     "cses": "CSE12",
+     "target_level": "case",
+     "targets": 289,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.003,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE01",
+     "target_level": "case",
+     "targets": 5506,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE01",
+     "target_level": "entity",
+     "targets": 5,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.8,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-KPI-LIE",
+     "cses": "CSE07",
+     "target_level": "entity",
+     "targets": 5,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 0.2
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE04",
+     "target_level": "entity",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 0.0
+    },
+    {
+     "injection": "INJ-NOTACTIC",
+     "cses": "CSE03",
+     "target_level": "entity",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.833,
+     "reached_review": 0.833
+    },
+    {
+     "injection": "INJ-REPEAT",
+     "cses": "CSE10",
+     "target_level": "asset",
+     "targets": 20,
+     "detected_by_a_signal": 0.8,
+     "corroborated": 0.8,
+     "reached_review": 0.8
+    },
+    {
+     "injection": "INJ-SILENT",
+     "cses": "CSE02",
+     "target_level": "asset",
+     "targets": 168,
+     "detected_by_a_signal": 0.851,
+     "corroborated": 0.101,
+     "reached_review": 0.851
+    },
+    {
+     "injection": "INJ-TEMPLATE",
+     "cses": "CSE08",
+     "target_level": "analyst",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.833,
+     "reached_review": 1.0
+    }
+   ],
+   "entity_auc": 0.8765,
+   "entity_hit_at_3": 0.8333,
+   "kpi_reported_auc": 0.5501,
+   "summary": "AUC 0.88, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 6 in 29",
+   "name": "T4",
+   "plan": [
+    {
+     "id": "INJ-NOESC",
+     "expect": [
+      "EG03",
+      "NS04"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE04"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.183
+    },
+    {
+     "id": "INJ-FASTCLOSE",
+     "expect": [
+      "EG02",
+      "EG07"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE01"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.269
+    },
+    {
+     "id": "INJ-SILENT",
+     "expect": [
+      "NS01",
+      "NS06"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE02"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.239
+    },
+    {
+     "id": "INJ-KPI-LIE",
+     "expect": [
+      "EG08"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE07"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.356
+    },
+    {
+     "id": "INJ-DEADCTRL",
+     "expect": [
+      "EG06"
+     ],
+     "target": "control",
+     "cse": [
+      "CSE05"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.51
+    },
+    {
+     "id": "INJ-DROP",
+     "expect": [
+      "NS05",
+      "AN03",
+      "NS07"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE02"
+     ],
+     "periods": [
+      2
+     ],
+     "strength": 0.663
+    },
+    {
+     "id": "INJ-ESCNORESP",
+     "expect": [
+      "EG10"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE12"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.082
+    },
+    {
+     "id": "INJ-NOTACTIC",
+     "expect": [
+      "NS02"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE03"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-TEMPLATE",
+     "expect": [
+      "EG04",
+      "AN02"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE08"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-REPEAT",
+     "expect": [
+      "EG05",
+      "EG11"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE10"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-BULK",
+     "expect": [
+      "EG09"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE10"
+     ],
+     "periods": [
+      6
+     ]
+    }
+   ],
+   "seconds": null
+  },
+  {
+   "entity_periods": 72,
+   "clean_entity_periods": 41,
+   "corroborated_entity_findings_on_clean": 19,
+   "actionable_entity_findings_on_clean": 64,
+   "clean_entity_periods_with_a_corroborated_finding": 11,
+   "corroborated_case_findings": 3237,
+   "weaknesses": [
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE05",
+     "target_level": "analyst",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE05",
+     "target_level": "case",
+     "targets": 60,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-DEADCTRL",
+     "cses": "CSE03",
+     "target_level": "control",
+     "targets": 4,
+     "detected_by_a_signal": 0.0,
+     "corroborated": 0.0,
+     "reached_review": 0.0
+    },
+    {
+     "injection": "INJ-DROP",
+     "cses": "CSE08",
+     "target_level": "entity",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-ESCNORESP",
+     "cses": "CSE08",
+     "target_level": "case",
+     "targets": 499,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.16,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE01",
+     "target_level": "case",
+     "targets": 1812,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE01",
+     "target_level": "entity",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-KPI-LIE",
+     "cses": "CSE02",
+     "target_level": "entity",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 0.167
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE01",
+     "target_level": "case",
+     "targets": 9629,
+     "detected_by_a_signal": 0.889,
+     "corroborated": 0.056,
+     "reached_review": 0.889
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE01",
+     "target_level": "entity",
+     "targets": 5,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.8,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-NOTACTIC",
+     "cses": "CSE08",
+     "target_level": "entity",
+     "targets": 4,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-REPEAT",
+     "cses": "CSE05",
+     "target_level": "asset",
+     "targets": 25,
+     "detected_by_a_signal": 0.8,
+     "corroborated": 0.8,
+     "reached_review": 0.8
+    },
+    {
+     "injection": "INJ-SILENT",
+     "cses": "CSE10",
+     "target_level": "asset",
+     "targets": 126,
+     "detected_by_a_signal": 0.833,
+     "corroborated": 0.667,
+     "reached_review": 0.8340000000000001
+    },
+    {
+     "injection": "INJ-TEMPLATE",
+     "cses": "CSE08",
+     "target_level": "analyst",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.667,
+     "reached_review": 1.0
+    }
+   ],
+   "entity_auc": 0.7286,
+   "entity_hit_at_3": 0.6667,
+   "kpi_reported_auc": 0.6522,
+   "summary": "AUC 0.73, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 19 in 41",
+   "name": "T5",
+   "plan": [
+    {
+     "id": "INJ-NOESC",
+     "expect": [
+      "EG03",
+      "NS04"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE01"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.835
+    },
+    {
+     "id": "INJ-FASTCLOSE",
+     "expect": [
+      "EG02",
+      "EG07"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE01"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.15
+    },
+    {
+     "id": "INJ-SILENT",
+     "expect": [
+      "NS01",
+      "NS06"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE10"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.302
+    },
+    {
+     "id": "INJ-KPI-LIE",
+     "expect": [
+      "EG08"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE02"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.189
+    },
+    {
+     "id": "INJ-DEADCTRL",
+     "expect": [
+      "EG06"
+     ],
+     "target": "control",
+     "cse": [
+      "CSE03"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.425
+    },
+    {
+     "id": "INJ-DROP",
+     "expect": [
+      "NS05",
+      "AN03",
+      "NS07"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE08"
+     ],
+     "periods": [
+      6
+     ],
+     "strength": 0.674
+    },
+    {
+     "id": "INJ-ESCNORESP",
+     "expect": [
+      "EG10"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE08"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.204
+    },
+    {
+     "id": "INJ-NOTACTIC",
+     "expect": [
+      "NS02"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE08"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-TEMPLATE",
+     "expect": [
+      "EG04",
+      "AN02"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE08"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-REPEAT",
+     "expect": [
+      "EG05",
+      "EG11"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE05"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-BULK",
+     "expect": [
+      "EG09"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE05"
+     ],
+     "periods": [
+      3
+     ]
+    }
+   ],
+   "seconds": null
+  },
+  {
+   "entity_periods": 72,
+   "clean_entity_periods": 32,
+   "corroborated_entity_findings_on_clean": 7,
+   "actionable_entity_findings_on_clean": 38,
+   "clean_entity_periods_with_a_corroborated_finding": 6,
+   "corroborated_case_findings": 7228,
+   "weaknesses": [
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE04",
+     "target_level": "analyst",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-BULK",
+     "cses": "CSE04",
+     "target_level": "case",
+     "targets": 60,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-DEADCTRL",
+     "cses": "CSE12",
+     "target_level": "control",
+     "targets": 5,
+     "detected_by_a_signal": 0.0,
+     "corroborated": 0.0,
+     "reached_review": 0.0
+    },
+    {
+     "injection": "INJ-DROP",
+     "cses": "CSE09",
+     "target_level": "entity",
+     "targets": 1,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-ESCNORESP",
+     "cses": "CSE01",
+     "target_level": "case",
+     "targets": 8794,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.147,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE10",
+     "target_level": "case",
+     "targets": 4342,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-FASTCLOSE",
+     "cses": "CSE10",
+     "target_level": "entity",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-KPI-LIE",
+     "cses": "CSE10",
+     "target_level": "entity",
+     "targets": 3,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE07",
+     "target_level": "case",
+     "targets": 63,
+     "detected_by_a_signal": 0.937,
+     "corroborated": 0.063,
+     "reached_review": 0.9359999999999999
+    },
+    {
+     "injection": "INJ-NOESC",
+     "cses": "CSE07",
+     "target_level": "entity",
+     "targets": 5,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-NOTACTIC",
+     "cses": "CSE05",
+     "target_level": "entity",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.0,
+     "reached_review": 0.833
+    },
+    {
+     "injection": "INJ-REPEAT",
+     "cses": "CSE06",
+     "target_level": "asset",
+     "targets": 15,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 1.0,
+     "reached_review": 1.0
+    },
+    {
+     "injection": "INJ-SILENT",
+     "cses": "CSE11",
+     "target_level": "asset",
+     "targets": 28,
+     "detected_by_a_signal": 0.75,
+     "corroborated": 0.5,
+     "reached_review": 0.75
+    },
+    {
+     "injection": "INJ-TEMPLATE",
+     "cses": "CSE02",
+     "target_level": "analyst",
+     "targets": 6,
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.833,
+     "reached_review": 1.0
+    }
+   ],
+   "entity_auc": 0.9406,
+   "entity_hit_at_3": 0.8889,
+   "kpi_reported_auc": 0.5078,
+   "summary": "AUC 0.94, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 7 in 32",
+   "name": "T6",
+   "plan": [
+    {
+     "id": "INJ-NOESC",
+     "expect": [
+      "EG03",
+      "NS04"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE07"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.6
+    },
+    {
+     "id": "INJ-FASTCLOSE",
+     "expect": [
+      "EG02",
+      "EG07"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE10"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.237
+    },
+    {
+     "id": "INJ-SILENT",
+     "expect": [
+      "NS01",
+      "NS06"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE11"
+     ],
+     "periods": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.486
+    },
+    {
+     "id": "INJ-KPI-LIE",
+     "expect": [
+      "EG08"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE10"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ],
+     "strength": 0.739
+    },
+    {
+     "id": "INJ-DEADCTRL",
+     "expect": [
+      "EG06"
+     ],
+     "target": "control",
+     "cse": [
+      "CSE12"
+     ],
+     "periods": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.375
+    },
+    {
+     "id": "INJ-DROP",
+     "expect": [
+      "NS05",
+      "AN03",
+      "NS07"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE09"
+     ],
+     "periods": [
+      5
+     ],
+     "strength": 0.647
+    },
+    {
+     "id": "INJ-ESCNORESP",
+     "expect": [
+      "EG10"
+     ],
+     "target": "case",
+     "cse": [
+      "CSE01"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "strength": 0.497
+    },
+    {
+     "id": "INJ-NOTACTIC",
+     "expect": [
+      "NS02"
+     ],
+     "target": "entity",
+     "cse": [
+      "CSE05"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-TEMPLATE",
+     "expect": [
+      "EG04",
+      "AN02"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE02"
+     ],
+     "periods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-REPEAT",
+     "expect": [
+      "EG05",
+      "EG11"
+     ],
+     "target": "asset",
+     "cse": [
+      "CSE06"
+     ],
+     "periods": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "INJ-BULK",
+     "expect": [
+      "EG09"
+     ],
+     "target": "analyst",
+     "cse": [
+      "CSE04"
+     ],
+     "periods": [
+      5
+     ]
+    }
+   ],
+   "seconds": null
+  }
+ ]
+}
