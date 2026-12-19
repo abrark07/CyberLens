@@ -7,15 +7,15 @@ Validation follows SIH26157 §8: the tool is compared against findings an expert
 | Review budget k | CyberLens precision | Audit-heuristic precision | Random precision | CyberLens recall | Random recall |
 |---|---|---|---|---|---|
 | 25 | 98.7% | 0.0% | 1.33% | 2.7% | 0.02% |
-| 50 | 97.3% | 0.0% | 1.65% | 5.4% | 0.06% |
-| 100 | 96.8% | 0.3% | 1.53% | 10.9% | 0.12% |
-| 200 | 94.2% | 0.7% | 1.53% | 20.7% | 0.22% |
+| 50 | 98.7% | 0.0% | 1.65% | 5.5% | 0.06% |
+| 100 | 97.8% | 0.3% | 1.53% | 10.9% | 0.12% |
+| 200 | 94.5% | 0.7% | 1.53% | 20.9% | 0.22% |
 
 ## 2. Entity prioritisation
 
 | Method | AUC (weak vs clean entity-periods) | Hit@3 per period |
 |---|---|---|
-| CyberLens Supervisory Risk Indicator | 0.872 | 94% |
+| CyberLens Supervisory Risk Indicator | 0.877 | 94% |
 | KPI dashboard — observed KPIs | 0.552 | 78% |
 | KPI dashboard — self-reported KPIs | 0.280 | 67% |
 
@@ -45,7 +45,7 @@ Base rate of weak entity-periods: 69%. AUC 0.5 = no better than chance.
 
 ## 4. Workload
 
-- Analysed: 854,235 alerts and 504,151 cases → 83,526 signals → 78,400 findings (6,389 corroborated).
+- Analysed: 854,235 alerts and 504,151 cases → 83,526 signals → 78,400 findings (6,377 corroborated).
 - Routed for review: ~129 prioritised items per period (+25 examiner-judgement items) — a 649.7x reduction versus the case population.
 
 ## 5. Additional supervisory insights (not injected)
@@ -67,9 +67,9 @@ The same signals ranked three ways. *Signal strength only* is what an anomaly de
 
 | Ranking | k=25 | k=50 | k=100 | k=200 |
 |---|---|---|---|---|
-| CyberLens score (with triangulation) | 98.7% | 97.3% | 96.8% | 94.2% |
-| Impact x strength (no corroboration) | 18.0% | 14.0% | 11.5% | 14.8% |
-| Signal strength only (no triangulation) | 20.7% | 21.0% | 20.2% | 22.7% |
+| CyberLens score (with triangulation) | 98.7% | 98.7% | 97.8% | 94.5% |
+| Impact x strength (no corroboration) | 17.3% | 28.0% | 29.2% | 32.8% |
+| Signal strength only (no triangulation) | 18.7% | 30.3% | 35.3% | 40.8% |
 | Audit heuristic (SLA breaches) | 0.0% | 0.0% | 0.3% | 0.7% |
 
 Decoy test: 6,482 legitimate fast-automation cases look like weaknesses to single-signal detection (6,482 raised a signal). CyberLens reported 0 as weaknesses and routed 6,482 to an examiner as contradictory evidence.
@@ -80,8 +80,8 @@ Median cases an examiner must review, per period, to find 50% / 80% of the true 
 
 | Method | to find 50% | to find 80% |
 |---|---|---|
-| CyberLens ranking | 754 (0.9% of cases) | 1,148 (1.4% of cases) |
-| Signal strength only | 1,524 (1.8% of cases) | 2,097 (2.6% of cases) |
+| CyberLens ranking | 754 (0.9% of cases) | 1,147 (1.4% of cases) |
+| Signal strength only | 1,518 (1.8% of cases) | 2,098 (2.6% of cases) |
 | Random sampling (current practice) | 42,437 (50.0% of cases) | 67,899 (80.0% of cases) |
 | Audit heuristic | 43,738 (51.4% of cases) | 48,347 (57.2% of cases) |
 

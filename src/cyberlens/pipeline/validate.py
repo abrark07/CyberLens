@@ -314,8 +314,9 @@ def main(argv=None):
     rep = {"alert_sampling": A.reset_index().to_dict("records"), "entity_ranking": ent, "weakness_detection": W.to_dict("records"),
            "workload": workload(F), "organic_entity_findings": organic(gt, F), "ablation": abl, "effort_to_recall": eff, "decoy": dec,
            "sampling": sampling_check(gt, F, L) if (WAREHOUSE / "sampling_plan.parquet").exists() else None}
-    prev = out_robust = WAREHOUSE / "validation" / "robustness.json"
-    if prev.exists(): rep["robustness"] = json.loads(prev.read_text())
+    # the sensitivity analysis takes ~10 minutes, so its last result is also kept in docs/ and used when no fresh run exists
+    prev = next((p for p in (WAREHOUSE / "validation" / "robustness.json", ROOT / "docs" / "robustness.json") if p.exists()), None)
+    if prev: rep["robustness"] = json.loads(prev.read_text())
     out = WAREHOUSE / "validation"; out.mkdir(exist_ok=True)
     (out / "validation_report.json").write_text(json.dumps(rep, indent=2, default=str))
     D.to_csv(out / "alert_sampling_by_period.csv", index=False); E.to_csv(out / "entity_ranking.csv", index=False)

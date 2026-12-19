@@ -8,7 +8,7 @@ in an isolated copy of the warehouse (the real results are untouched) and compar
   detection        entity AUC, hit@3, case precision@50, corroborated findings found for each injected weakness
   decoy handling   decoy cases still routed to an examiner rather than reported as weaknesses
 
-Result: data/warehouse/validation/robustness.json (picked up by the validation report and the Validation page).
+Result: data/warehouse/validation/robustness.json, copied to docs/robustness.json (picked up by the validation report and the Validation page).
 Takes about two minutes per setting; run it with  python -m cyberlens.run --only robustness
 """
 from __future__ import annotations
@@ -82,6 +82,7 @@ def main(argv=None):
            "note": "All numeric detector thresholds scaled together by the factor shown; results re-computed end to end in an isolated warehouse."}
     out = WAREHOUSE / "validation"; out.mkdir(exist_ok=True)
     (out / "robustness.json").write_text(json.dumps(rep, indent=2))
+    (ROOT / "docs" / "robustness.json").write_text(json.dumps(rep, indent=2))
     log_event("robustness", scales=SCALES, summary=rep["summary"])
     print(json.dumps(rep["summary"], indent=1))
 
