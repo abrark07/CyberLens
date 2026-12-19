@@ -1,5 +1,5 @@
 """Captures one 1920x1080 frame per demo scene from the running app, with a caption bar. Used by make_video.sh."""
-import asyncio, sys
+import asyncio, json, sys, urllib.request
 from playwright.async_api import async_playwright
 
 B = "http://localhost:8000"
@@ -17,20 +17,28 @@ CARD = """<html><body style="margin:0;width:1920px;height:1080px;background:#0e1
 <div style="font-size:92px;font-weight:600;margin:22px 0 26px">{title}</div>
 <div style="font:400 40px/1.4 Arial,sans-serif;color:#d8e2ee;max-width:1500px">{body}</div></body></html>"""
 
+def find_id(cse, period, capability):
+    """Finding ids are assigned per run, so look the demo finding up instead of hard-coding it."""
+    u = f"{B}/api/findings?cse={cse}&period={period}&level=entity&capability={capability}&status=corroborated&limit=1"
+    return json.load(urllib.request.urlopen(u))["items"][0]["finding_id"]
+
+
+FID = find_id("CSE03", "2026-09", "GOV")
+
 SCENES = [
     ("card", dict(kicker="SIH26157 · NTRO / NCIIPC · TEAM KERNEL CREW", title="CyberLens",
                   body="Supervisory analytics for SOC assessment.<br>An anomaly is not a finding: a concern is raised only when independent evidence agrees.")),
     ("/", None, "OVERVIEW", "12 critical-sector entities, 6 months, 854,000 real alerts. Where should supervisors look first?"),
     ("/queues?queue=alert_sample", None, "REVIEW QUEUES", "Prioritised work for examiners: entities, controls, processes and case samples, each backed by evidence."),
-    ("/entities/CSE09?period=2026-09", None, "ENTITY", "CSE09 escalated 0% of the cases where escalation was expected, against a 73% peer median, for six months."),
-    ("/findings/FND-000201", None, "FINDING", "Corroborated by independent kinds of evidence. Every factor of the priority score is shown."),
-    ("/findings/FND-000201", "What would change this finding", "EXPLAIN", "Which evidence carries the finding, and the record that would clear it. Rule-based, never generated."),
-    ("/cases/CSE09-CAS-202609-001012", None, "DRILL-DOWN", "Down to the case: the expected escalation and response stages are missing."),
+    ("/entities/CSE03?period=2026-09", None, "ENTITY", "CSE03 closed 595 cases in the last 10% before the SLA deadline and 28 just after: 21 times the peer rate. It reports a 56-minute MTTR; its records show 139."),
+    (f"/findings/{FID}", None, "FINDING", "Corroborated by four independent kinds of evidence: timing, claims against records, peer comparison and persistence. Every factor of the priority score is shown."),
+    (f"/findings/{FID}", "What would change this finding", "EXPLAIN", "Which evidence carries the finding, and the record that would clear it. Rule-based, never generated."),
+    ("/cases/CSE03-CAS-202609-000189", None, "DRILL-DOWN", "Down to a case: a critical alert closed in under three minutes, with one investigative step and no response on record."),
     ("/entities/CSE11?period=2026-09", "Reported", "CLAIMS VS RECORDS", "CSE11 reports a 2.1 h close time and 88% SLA compliance. Its own records show 5.3 h and 68%."),
     ("/validation", "Detection by weakness", "DECOY", "6,482 healthy automated cases look suspicious to any single signal. CyberLens reports none and routes all to an examiner."),
     ("/sampling", None, "BLIND SPOTS", "A random sample of what CyberLens did NOT flag. 58 clean cases prove under 5% are affected, at 95% confidence."),
-    ("/api/findings/FND-000201/pack?examiner=Demo", None, "EVIDENCE PACK", "One printable page per finding, with source-file hashes and its place in the audit chain."),
-    ("/validation", "What triangulation adds", "VALIDATION", "98.7% of sampled cases are real weaknesses (random: 1.7%). Without triangulation, the same signals reach 30%."),
+    (f"/api/findings/{FID}/pack?examiner=Demo", None, "EVIDENCE PACK", "One printable page per finding, with source-file hashes and its place in the audit chain."),
+    ("/validation", "What triangulation adds", "VALIDATION", "97.7% of sampled cases are real weaknesses (random: 1.7%). Without triangulation, the same signals reach 30%."),
     ("/pipeline", None, "OFFLINE PIPELINE", "Signed submissions in, analysis on one machine, every run and decision in a hash-chained audit log."),
     ("card", dict(kicker="CYBERLENS", title="Find it. Prove it. Prioritise it.",
                   body="Offline · explainable · validated, including blind trials<br>github.com/abrark07/CyberLens")),

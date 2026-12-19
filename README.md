@@ -20,7 +20,7 @@ The script installs the Python dependencies, analyses the submissions on first r
 the machine) and starts the server.
 Figures in this README and in `docs/VALIDATION.md` were produced with Python 3.13, pandas 2.3.3, numpy 2.5,
 scikit-learn 1.9, duckdb 2.0. Other library versions give the same conclusions with small differences in the last
-digit (for example entity AUC 0.872 instead of 0.877).
+digit (for example entity AUC 0.86 against 0.85 on another set of versions).
 
 For an air-gapped machine, run `pip download -r requirements.txt -d wheels` on a connected machine and copy the
 `wheels/` folder across; the start scripts install from it automatically.
@@ -32,7 +32,7 @@ pip install -r requirements.txt
 export PYTHONPATH=src            # Windows: set PYTHONPATH=src
 python -m cyberlens.run          # full analysis pipeline
 python -m cyberlens.api          # API + web UI on http://127.0.0.1:8000  (API docs at /docs)
-python -m pytest -q              # 74 tests: pipeline steps, advancements, validation tools and API (run the pipeline first)
+python -m pytest -q              # 85 tests: pipeline steps, advancements, validation tools and API (run the pipeline first)
 ```
 
 ## Submission documents
@@ -104,15 +104,15 @@ The PDFs are rendered from `docs/src/*.html` by `python docs/src/render.py`, whi
 
 ## Two-minute demo script
 
-1. **Overview** — "Who needs supervisory attention": CSE05, CSE07, CSE03 lead. Point at the heatmap markers (corroborated findings).
-2. Open **CSE09** — escalation coverage 0% vs a 72% peer median; Escalation and Incident Response corroborated for six months.
-3. Open the Escalation **finding** — the evidence strip (process, peer, temporal), why the score is what it is.
-4. Drill into a **case** — lifecycle timeline shows *Escalated: expected, missing*; source alert and workflow underneath. **Accept** the finding.
+1. **Overview** — "Who needs supervisory attention": CSE05, CSE03, CSE07 lead. Point at the heatmap markers (corroborated findings).
+2. Open **CSE03** — 595 closures in the last tenth before the SLA deadline against 28 just after (21 times the peer rate), and a reported 56-minute MTTR against 139 in its own records.
+3. Open the Governance **finding** — four independent kinds of evidence (lifecycle, declared, peer, temporal), and why the score is what it is.
+4. Drill into a **case** — the lifecycle timeline shows *Response: expected, missing* on a critical case closed in under three minutes; source alert and workflow underneath. **Accept** the finding.
 5. Open **CSE11** — reports a 2.1 h median close time and 88% SLA compliance; its own records show 5.3 h and 68%: "good on paper".
 6. **Review queues → Needs judgement** — CSE04's fast closures are automation with full workflow: *contradictory*, routed to a human, not scored as risk.
 7. On the same finding, show **What would change this finding**: which evidence carries it, and the record that would clear it. Open the **Evidence pack**.
 8. **Assurance sampling** — "How do we know what CyberLens missed?" A 58-case random sample of unflagged cases proves, at 95% confidence, that under 5% are affected.
-9. **Validation** — 98.7% of sampled cases are real weaknesses vs 1.7% for random sampling; the same signals without triangulation reach ~30%; thresholds moved ±20% barely change the ranking; the self-reported KPI dashboard ranks entities worse than chance (AUC 0.28).
+9. **Validation** — 97.7% of sampled cases are real weaknesses vs 1.7% for random sampling; the same signals without triangulation reach ~30%; thresholds moved ±20% keep the entity ranking highly correlated (≥0.94) and AUC within 0.85–0.86; the self-reported KPI dashboard ranks entities worse than chance (AUC 0.28).
 10. **Pipeline & data** — the grid shows which submissions are entity-signed (✓); upload a submission and press *Run analysis*; audit chain verified.
 
 ## Repository layout
@@ -174,11 +174,11 @@ Every stage appends to a hash-chained audit log (`common.verify_audit_log()` det
 
 | | CyberLens | Current practice / conventional reporting |
 |---|---|---|
-| Alert-sample precision @50 per period | **98.7%** | random sampling 1.7% · SLA-breach audit sampling 0% · same signals without triangulation 30.3% |
-| Entity ranking AUC (weak vs clean entity-periods) | **0.88** | observed-KPI dashboard 0.55 · self-reported-KPI dashboard 0.28 |
+| Alert-sample precision @50 per period | **97.7%** | random sampling 1.7% · SLA-breach audit sampling 0% · same signals without triangulation 30.3% |
+| Entity ranking AUC (weak vs clean entity-periods) | **0.86** | observed-KPI dashboard 0.55 · self-reported-KPI dashboard 0.28 |
 | Injected weakness types detected by a signal | **11 / 11** | — |
 | Legitimate automation decoy | **100% routed to examiner as contradictory** | — |
-| Review load | ~130 items / period from ~84k cases | — |
+| Review load | ~120 items + ~25 for examiner judgement per period, from ~84k cases | — |
 
 ### Beyond the planted answer key
 
@@ -186,12 +186,14 @@ Planting weaknesses and then detecting them is circular, so two further checks a
 (`scripts/validation/blind_trial.py`, full results in [`docs/BLIND_TRIAL.md`](docs/BLIND_TRIAL.md)):
 
 - **Blind trials.** Six random plans put each of the 11 weakness types in an entity it was never developed against, at a
-  random strength, with detector thresholds frozen. **57 of 66** planted weaknesses reached a review queue: every one of
-  the 53 not drawn from the weakest third of the strength range, and 4 of the 13 that were. Entity-ranking AUC was
-  0.73–0.95 (median 0.89), against 0.47 for the self-reported KPI dashboard. The detection limit is real: a control
-  whose alerts are ignored is found from roughly 50% ignored, not at 25–40%.
-- **Null corpus.** The same real data with nothing planted gives 43 corroborated entity-level findings in 72
-  entity-months. These are either genuine patterns in the GUIDE data or false alarms; they bound the false-alarm load.
+  random strength, with detector thresholds frozen. **62 of 66** planted weaknesses reached a review queue: every one of
+  the 53 not drawn from the weakest third of the strength range, and 9 of the 13 that were. Entity-ranking AUC was
+  0.76–0.98 (median 0.91), against 0.47 for the self-reported KPI dashboard. The detection limits are real and shown:
+  small KPI misstatements (3 of 6 found) and weak escalation suppression are the ones that slip through.
+- **Null corpus.** The same real data with nothing planted gives 20 corroborated entity-level findings in 72
+  entity-months, which group into 6 episodes in 3 of the 12 entities (3 standing since the first month). Each
+  pseudo-entity is a real organisation's telemetry, so these are persistent differences between real organisations: a
+  structural trait or a weakness, for an examiner to say. They bound the false-alarm load; they are not proven errors.
 - **Blind examiner review.** `scripts/validation/blind_review.py export` produces a shuffled pack of flagged,
   needs-judgement and unflagged cases with CyberLens's verdicts removed; `score` reports agreement and Cohen's kappa once
   examiners have marked them. This is the check that removes the remaining circularity, and it needs people.
@@ -201,10 +203,10 @@ Planting weaknesses and then detecting them is circular, so two further checks a
 | Idea | What it does | Where |
 |---|---|---|
 | Anomaly ≠ Finding, with a decoy | Statistical detectors never raise a finding alone; a planted legitimate-automation pattern is routed to an examiner as *contradictory*, not reported | `triangulate.py`, Validation page |
-| Ablation | The same signals ranked without triangulation reach ~30% precision@50 against 98.7% with it | `validate.py` §6 |
-| Examiner effort | Cases to review to find 80% of the weaknesses: about 1.4% of the population, against 80% by random sampling | `validate.py` §7 |
+| Ablation | The same signals ranked without triangulation reach ~30% precision@50 against 97.7% with it | `validate.py` §6 |
+| Examiner effort | Cases to review to find 80% of the weaknesses: about 1.5% of the population, against 80% by random sampling | `validate.py` §7 |
 | Blind-spot sampling | A random sample of unflagged cases, sized to a stated confidence, bounds what CyberLens missed; checked against the injected truth | `sampling.py`, Assurance sampling page |
-| Sensitivity | Every threshold moved ±20%: entity ranking stays highly correlated (≥0.93), decoy still never reported | `robustness.py` |
+| Sensitivity | Every threshold moved ±20% with all stages recomputed: entity rank correlation ≥0.94, AUC 0.85–0.86, decoy still never reported | `robustness.py` |
 | What would clear it | For every finding, the evidence that carries it (leave-one-dimension-out status and score) and the record that would contradict it; rule-based, no generated text | `api/explain.py` |
 | Evidence pack | One printable page per finding with hashes of the source files, signature status and the audit-chain position; generation is itself audit-logged | `api/pack.py` |
 | Signed, minimised submissions | Entity-side tool strips unlisted columns, pseudonymises analysts with an entity-held salt, fingerprints free text (repetition stays measurable) and signs a manifest (Ed25519). Edits after signing lower the submission's data-quality score and are shown in the UI | `exporter.py`, `ingest.py` |
@@ -284,6 +286,13 @@ Sensitive fields (IPs, hashes, URLs, accounts, geo) are dropped at ingest (§2 d
 | FR-10 prioritise entities/controls/processes/alerts | review_queue levels |
 | FR-11–14 explainability & traceability | per-signal rationale, stored score factors, hash-chained audit log |
 | §8 validation vs expert review | injected ground truth; precision/recall@k vs random sampling and KPI-dashboard baselines |
+
+## Connecting a real SOC
+
+`python -m cyberlens.adapters` converts Splunk ES notable-event and ServiceNow incident exports into the submission
+tables through editable YAML mappings, reports which fields the export could not supply, and hands over to the exporter
+(minimise, pseudonymise, sign). Tested on synthetic exports with the standard column names, not on a live system. See
+[`docs/ADAPTERS.md`](docs/ADAPTERS.md).
 
 ## Deployment constraints (§5)
 

@@ -14,6 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY config ./config
 COPY src ./src
 COPY tests ./tests
+COPY scripts ./scripts
+RUN mkdir -p docs
 COPY pytest.ini ./
 COPY --from=ui /ui/dist ./frontend/dist
 ENV PYTHONPATH=/app/src PYTHONWARNINGS=ignore

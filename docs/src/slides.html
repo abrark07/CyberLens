@@ -54,9 +54,9 @@ code { font-size:.92em; }
     </div>
   </div>
   <div class="grid3" style="margin-top:9mm">
-    <div class="card"><div class="big">98.7%</div><div class="cap">of the top-50 sampled cases per month are real weaknesses, against 1.7% for random sampling</div></div>
+    <div class="card"><div class="big">97.7%</div><div class="cap">of the top-50 sampled cases per month are real weaknesses, against 1.7% for random sampling</div></div>
     <div class="card"><div class="big w">0 / 6,482</div><div class="cap">decoy cases (healthy automation that looks suspicious) reported as weaknesses</div></div>
-    <div class="card"><div class="big">1.4%</div><div class="cap">of cases reviewed to find 80% of the weaknesses, against 80% by random sampling</div></div>
+    <div class="card"><div class="big">1.5%</div><div class="cap">of cases reviewed to find 80% of the weaknesses, against 80% by random sampling</div></div>
   </div>
   <div class="foot"><span>CyberLens · github.com/abrark07/CyberLens</span><span>1 / 5</span></div>
 </section>
@@ -111,11 +111,11 @@ code { font-size:.92em; }
     <div>
       <table>
         <tr><th>On the documented weaknesses</th><th style="text-align:right">CyberLens</th><th style="text-align:right">Today's practice</th></tr>
-        <tr><td>Real weaknesses in the top-50 case sample</td><td class="n">98.7%</td><td class="n">random 1.7%</td></tr>
+        <tr><td>Real weaknesses in the top-50 case sample</td><td class="n">97.7%</td><td class="n">random 1.7%</td></tr>
         <tr><td>Same signals without triangulation</td><td class="n">30.3%</td><td class="n"></td></tr>
-        <tr><td>Entity ranking AUC</td><td class="n">0.88</td><td class="n">KPI dashboard 0.28</td></tr>
-        <tr><td>Cases reviewed to find 80% of weaknesses</td><td class="n">1.4%</td><td class="n">random 80%</td></tr>
-        <tr><td>Rank correlation, thresholds moved ±20%</td><td class="n">≥ 0.93</td><td class="n"></td></tr>
+        <tr><td>Entity ranking AUC</td><td class="n">0.86</td><td class="n">KPI dashboard 0.28</td></tr>
+        <tr><td>Cases reviewed to find 80% of weaknesses</td><td class="n">1.5%</td><td class="n">random 80%</td></tr>
+        <tr><td>Rank correlation, thresholds moved ±20%</td><td class="n">≥ 0.94</td><td class="n"></td></tr>
       </table>
       <p class="muted" style="font-size:10.5pt;margin-top:3mm">The self-reported KPI dashboard ranks entities worse than chance: entities that misreport look best on paper.</p>
     </div>
@@ -139,15 +139,17 @@ code { font-size:.92em; }
     <div>
       <h2>Deployable today</h2>
       <ul>
-        <li>Offline: no outbound calls, bundled fonts, wheel-folder install. Runs on a single laptop.</li>
+        <li>Offline on a single laptop: no outbound calls, bundled fonts.</li>
         <li>Clone → <code>start.bat</code> → analysis of the bundled demo corpus → UI at localhost.</li>
-        <li>Upload real submissions (CSV, JSON or ZIP) from the UI; the pipeline runs in the background.</li>
+        <li>Upload real submissions (CSV, JSON, ZIP) in the UI.</li>
+        <li>Docker image tested on clean data; Splunk and ServiceNow adapters (tested on synthetic exports only).</li>
         <li>Automated tests and a CI run on every push.</li>
       </ul>
       <h2 style="margin-top:5mm">Honest limitations</h2>
       <ul>
-        <li>Not yet run on real CSE submissions; thresholds will need a first-cycle recalibration (the examiner decisions record exactly that).</li>
+        <li>Not yet run on real submissions; thresholds need a first-cycle recalibration.</li>
         <li>Behavioural layers (notes, escalations, KPIs) are simulated on top of real alerts.</li>
+        <li>Missed in trials: small KPI misstatements, weak escalation suppression.</li>
       </ul>
     </div>
     <div>

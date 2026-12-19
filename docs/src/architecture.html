@@ -115,14 +115,14 @@ b.w { color:var(--warm); }
 <p>Results are measured against the planted answer key, alongside current practice:</p>
 <table>
 <tr><th>Measure</th><th class="n">CyberLens</th><th class="n">Baseline</th></tr>
-<tr><td>Real weaknesses in top-50 case sample / month</td><td class="n">98.7%</td><td class="n">random 1.7%</td></tr>
+<tr><td>Real weaknesses in top-50 case sample / month</td><td class="n">97.7%</td><td class="n">random 1.7%</td></tr>
 <tr><td>…same signals, no triangulation</td><td class="n">30.3%</td><td class="n"></td></tr>
-<tr><td>Entity ranking AUC</td><td class="n">0.88</td><td class="n">KPI dashboard 0.28</td></tr>
-<tr><td>Cases reviewed to find 80% of weaknesses</td><td class="n">1.4%</td><td class="n">random 80%</td></tr>
+<tr><td>Entity ranking AUC</td><td class="n">0.86</td><td class="n">KPI dashboard 0.28</td></tr>
+<tr><td>Cases reviewed to find 80% of weaknesses</td><td class="n">1.5%</td><td class="n">random 80%</td></tr>
 <tr><td>Decoy cases reported as weaknesses</td><td class="n">0 / 6,482</td><td class="n">single signal: all</td></tr>
-<tr><td>Rank correlation, thresholds ±20%</td><td class="n">≥ 0.93</td><td class="n"></td></tr>
+<tr><td>Rank correlation, thresholds ±20%</td><td class="n">≥ 0.94</td><td class="n"></td></tr>
 </table>
-<div class="box"><b>Beyond the planted answer key.</b> <b>Blind trials:</b> {{BLIND_SUMMARY}} <b>Null corpus</b> (same real data, nothing planted): {{NULL_SUMMARY}} A <b>blind examiner review</b> kit exports cases without CyberLens's verdict and scores agreement (Cohen's kappa).</div>
+<div class="box"><b>Beyond the planted answer key.</b> <b>Blind trials:</b> {{BLIND_SUMMARY}} <b>Null corpus</b> (same real data, nothing planted): {{NULL_SUMMARY}} A <b>blind examiner review</b> kit exports cases without CyberLens's verdict and scores agreement (Cohen's kappa). <b>Missed:</b> small KPI misstatements, weak escalation suppression.</div>
 
 <h2>Traceability to SIH26157</h2>
 <table>
@@ -131,7 +131,7 @@ b.w { color:var(--warm); }
 <tr><td>Entity risk indicators, 8 capabilities</td><td>Supervisory Risk Indicator (<code>prioritise.py</code>)</td></tr>
 <tr><td>Prioritise entities, controls, processes, alert samples</td><td>review queues + assurance sampling</td></tr>
 <tr><td>Explainability, traceability, drill-down</td><td>score factors, evidence strip, explain, case/asset/analyst/control pages</td></tr>
-<tr><td>Peer comparison</td><td>sector peer groups, robust z (PD01, NS02)</td></tr>
+<tr><td>Peer comparison</td><td>robust z against the other entities (PD01, NS02); sector groups are too small at 12 entities</td></tr>
 <tr><td>Validation vs manual review</td><td><code>validate.py</code>, blind trials, blind review kit</td></tr>
 <tr><td>Offline, data minimisation, audit</td><td>exporter, signed manifests, audit chain</td></tr>
 </table>
@@ -139,7 +139,7 @@ b.w { color:var(--warm); }
 <h2>Limitations</h2>
 <ul>
 <li>Not yet run on real CSE submissions. Thresholds are set from the real GUIDE distributions and will need recalibration on the first real cycle; examiner decisions are recorded for exactly this.</li>
-<li>Behavioural layers (notes, escalations, KPIs) are simulated; weak plants (bottom third of strength) are mostly missed.</li>
+<li>Behavioural layers (notes, escalations, KPIs) are simulated on real alerts; 9 of 13 weak plants found.</li>
 </ul>
 <p class="foot">Code, data card and full results: github.com/abrark07/CyberLens · docs/VALIDATION.md · docs/BLIND_TRIAL.md</p>
 </div>

@@ -22,10 +22,11 @@ def blind_tokens() -> dict:
             f"{S['auc_min']:.2f}–{S['auc_max']:.2f} (median {S['auc_median']:.2f}).")
     out = {"{{BLIND_SUMMARY}}": core, "{{BLIND_SLIDE}}": core, "{{NULL_SUMMARY}}": "", "{{NULL_SLIDE}}": ""}
     if S.get("null_entity_periods"):
-        out["{{NULL_SUMMARY}}"] = (f"{S['null_corroborated_entity_findings']} corroborated entity-level findings in {S['null_entity_periods']} "
-                                   f"entity-months, which are either patterns in the real data or false alarms; this bounds the false-alarm load.")
+        out["{{NULL_SUMMARY}}"] = (f"{S['null_corroborated_entity_findings']} corroborated entity-level findings in {S['null_entity_periods']} entity-months"
+                                   + (f", i.e. {S['null_episodes']} episodes in {S['null_entities_affected']} of 12 entities: persistent differences between real organisations, for an examiner to judge." if S.get("null_episodes") else ", an upper bound on false alarms."))
         out["{{NULL_SLIDE}}"] = (f"The same real data with nothing planted gives {S['null_corroborated_entity_findings']} corroborated "
-                                 f"entity findings in {S['null_entity_periods']} entity-months: the upper bound on false alarms.")
+                                 f"entity findings in {S['null_entity_periods']} entity-months: the upper bound on false alarms"
+                                 + (f" ({S['null_episodes']} episodes in {S['null_entities_affected']} of 12 entities; each is a persistent difference between real organisations, for an examiner to judge)." if S.get("null_episodes") else "."))
     return out
 
 
