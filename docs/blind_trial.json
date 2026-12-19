@@ -3,7 +3,7 @@
  "summary": {
   "trials": 6,
   "planted": 66,
-  "found": 57,
+  "found": 62,
   "by_strength": {
    "all-or-nothing": {
     "planted": 24,
@@ -19,24 +19,31 @@
    },
    "weak (bottom third of range)": {
     "planted": 13,
-    "found": 4
+    "found": 9
    }
   },
-  "auc_median": 0.89085,
-  "auc_min": 0.7286,
-  "auc_max": 0.9498,
-  "null_corroborated_entity_findings": 43,
-  "null_entity_periods": 72
+  "auc_median": 0.9139999999999999,
+  "auc_min": 0.764,
+  "auc_max": 0.9769,
+  "null_corroborated_entity_findings": 20,
+  "null_entity_periods": 72,
+  "null_episodes": 6,
+  "null_episodes_standing": 3,
+  "null_entities_affected": 3
  },
  "results": [
   {
    "entity_periods": 72,
    "clean_entity_periods": 72,
-   "corroborated_entity_findings_on_clean": 43,
-   "actionable_entity_findings_on_clean": 151,
-   "clean_entity_periods_with_a_corroborated_finding": 21,
-   "corroborated_case_findings": 699,
-   "summary": "null corpus: 43 corroborated entity findings in 72 entity-months; 699 corroborated case findings",
+   "corroborated_entity_findings_on_clean": 20,
+   "actionable_entity_findings_on_clean": 114,
+   "clean_entity_periods_with_a_corroborated_finding": 12,
+   "corroborated_case_findings": 532,
+   "clean_episodes": 6,
+   "clean_episodes_standing": 3,
+   "clean_episodes_new": 3,
+   "clean_entities_affected": 3,
+   "summary": "null corpus: 20 corroborated entity findings in 72 entity-months; 532 corroborated case findings",
    "name": "null",
    "plan": [],
    "seconds": null
@@ -44,10 +51,14 @@
   {
    "entity_periods": 72,
    "clean_entity_periods": 47,
-   "corroborated_entity_findings_on_clean": 13,
-   "actionable_entity_findings_on_clean": 73,
-   "clean_entity_periods_with_a_corroborated_finding": 9,
-   "corroborated_case_findings": 3069,
+   "corroborated_entity_findings_on_clean": 5,
+   "actionable_entity_findings_on_clean": 55,
+   "clean_entity_periods_with_a_corroborated_finding": 5,
+   "corroborated_case_findings": 2734,
+   "clean_episodes": 1,
+   "clean_episodes_standing": 1,
+   "clean_episodes_new": 0,
+   "clean_entities_affected": 1,
    "weaknesses": [
     {
      "injection": "INJ-BULK",
@@ -72,9 +83,9 @@
      "cses": "CSE11",
      "target_level": "control",
      "targets": 4,
-     "detected_by_a_signal": 0.0,
-     "corroborated": 0.0,
-     "reached_review": 0.0
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.75,
+     "reached_review": 1.0
     },
     {
      "injection": "INJ-DROP",
@@ -109,7 +120,7 @@
      "target_level": "entity",
      "targets": 5,
      "detected_by_a_signal": 1.0,
-     "corroborated": 0.2,
+     "corroborated": 0.0,
      "reached_review": 0.8
     },
     {
@@ -136,7 +147,7 @@
      "target_level": "entity",
      "targets": 6,
      "detected_by_a_signal": 1.0,
-     "corroborated": 0.833,
+     "corroborated": 0.667,
      "reached_review": 1.0
     },
     {
@@ -176,10 +187,10 @@
      "reached_review": 1.0
     }
    ],
-   "entity_auc": 0.8877,
-   "entity_hit_at_3": 0.7222,
+   "entity_auc": 0.8953,
+   "entity_hit_at_3": 0.8333,
    "kpi_reported_auc": 0.4289,
-   "summary": "AUC 0.89, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 13 in 47",
+   "summary": "AUC 0.90, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 5 in 47",
    "name": "T1",
    "plan": [
     {
@@ -375,10 +386,14 @@
   {
    "entity_periods": 72,
    "clean_entity_periods": 38,
-   "corroborated_entity_findings_on_clean": 7,
-   "actionable_entity_findings_on_clean": 63,
-   "clean_entity_periods_with_a_corroborated_finding": 4,
-   "corroborated_case_findings": 4487,
+   "corroborated_entity_findings_on_clean": 2,
+   "actionable_entity_findings_on_clean": 41,
+   "clean_entity_periods_with_a_corroborated_finding": 1,
+   "corroborated_case_findings": 4442,
+   "clean_episodes": 2,
+   "clean_episodes_standing": 2,
+   "clean_episodes_new": 0,
+   "clean_entities_affected": 1,
    "weaknesses": [
     {
      "injection": "INJ-BULK",
@@ -403,9 +418,9 @@
      "cses": "CSE06",
      "target_level": "control",
      "targets": 4,
-     "detected_by_a_signal": 0.0,
-     "corroborated": 0.0,
-     "reached_review": 0.0
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.75,
+     "reached_review": 1.0
     },
     {
      "injection": "INJ-DROP",
@@ -440,8 +455,8 @@
      "target_level": "entity",
      "targets": 6,
      "detected_by_a_signal": 1.0,
-     "corroborated": 1.0,
-     "reached_review": 1.0
+     "corroborated": 0.833,
+     "reached_review": 0.833
     },
     {
      "injection": "INJ-KPI-LIE",
@@ -467,8 +482,8 @@
      "target_level": "entity",
      "targets": 6,
      "detected_by_a_signal": 1.0,
-     "corroborated": 0.833,
-     "reached_review": 1.0
+     "corroborated": 0.167,
+     "reached_review": 0.8340000000000001
     },
     {
      "injection": "INJ-NOTACTIC",
@@ -507,10 +522,10 @@
      "reached_review": 1.0
     }
    ],
-   "entity_auc": 0.894,
+   "entity_auc": 0.9327,
    "entity_hit_at_3": 0.9444,
    "kpi_reported_auc": 0.3607,
-   "summary": "AUC 0.89, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 7 in 38",
+   "summary": "AUC 0.93, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 2 in 38",
    "name": "T2",
    "plan": [
     {
@@ -707,10 +722,14 @@
   {
    "entity_periods": 72,
    "clean_entity_periods": 36,
-   "corroborated_entity_findings_on_clean": 7,
-   "actionable_entity_findings_on_clean": 35,
-   "clean_entity_periods_with_a_corroborated_finding": 4,
-   "corroborated_case_findings": 23544,
+   "corroborated_entity_findings_on_clean": 1,
+   "actionable_entity_findings_on_clean": 22,
+   "clean_entity_periods_with_a_corroborated_finding": 1,
+   "corroborated_case_findings": 23051,
+   "clean_episodes": 1,
+   "clean_episodes_standing": 1,
+   "clean_episodes_new": 0,
+   "clean_entities_affected": 1,
    "weaknesses": [
     {
      "injection": "INJ-BULK",
@@ -735,9 +754,9 @@
      "cses": "CSE12",
      "target_level": "control",
      "targets": 5,
-     "detected_by_a_signal": 0.0,
-     "corroborated": 0.0,
-     "reached_review": 0.0
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.8,
+     "reached_review": 1.0
     },
     {
      "injection": "INJ-DROP",
@@ -745,7 +764,7 @@
      "target_level": "entity",
      "targets": 1,
      "detected_by_a_signal": 1.0,
-     "corroborated": 1.0,
+     "corroborated": 0.0,
      "reached_review": 1.0
     },
     {
@@ -799,7 +818,7 @@
      "target_level": "entity",
      "targets": 5,
      "detected_by_a_signal": 1.0,
-     "corroborated": 1.0,
+     "corroborated": 0.2,
      "reached_review": 1.0
     },
     {
@@ -839,10 +858,10 @@
      "reached_review": 1.0
     }
    ],
-   "entity_auc": 0.9498,
+   "entity_auc": 0.9769,
    "entity_hit_at_3": 0.8889,
    "kpi_reported_auc": 0.3927,
-   "summary": "AUC 0.95, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 7 in 36",
+   "summary": "AUC 0.98, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 1 in 36",
    "name": "T3",
    "plan": [
     {
@@ -1037,10 +1056,14 @@
   {
    "entity_periods": 72,
    "clean_entity_periods": 29,
-   "corroborated_entity_findings_on_clean": 6,
-   "actionable_entity_findings_on_clean": 46,
-   "clean_entity_periods_with_a_corroborated_finding": 4,
-   "corroborated_case_findings": 7040,
+   "corroborated_entity_findings_on_clean": 5,
+   "actionable_entity_findings_on_clean": 31,
+   "clean_entity_periods_with_a_corroborated_finding": 3,
+   "corroborated_case_findings": 6717,
+   "clean_episodes": 3,
+   "clean_episodes_standing": 2,
+   "clean_episodes_new": 1,
+   "clean_entities_affected": 2,
    "weaknesses": [
     {
      "injection": "INJ-BULK",
@@ -1160,10 +1183,10 @@
      "reached_review": 1.0
     }
    ],
-   "entity_auc": 0.8765,
-   "entity_hit_at_3": 0.8333,
+   "entity_auc": 0.8613,
+   "entity_hit_at_3": 0.8889,
    "kpi_reported_auc": 0.5501,
-   "summary": "AUC 0.88, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 6 in 29",
+   "summary": "AUC 0.86, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 5 in 29",
    "name": "T4",
    "plan": [
     {
@@ -1362,10 +1385,14 @@
   {
    "entity_periods": 72,
    "clean_entity_periods": 41,
-   "corroborated_entity_findings_on_clean": 19,
-   "actionable_entity_findings_on_clean": 64,
-   "clean_entity_periods_with_a_corroborated_finding": 11,
-   "corroborated_case_findings": 3237,
+   "corroborated_entity_findings_on_clean": 10,
+   "actionable_entity_findings_on_clean": 48,
+   "clean_entity_periods_with_a_corroborated_finding": 6,
+   "corroborated_case_findings": 3092,
+   "clean_episodes": 4,
+   "clean_episodes_standing": 2,
+   "clean_episodes_new": 2,
+   "clean_entities_affected": 2,
    "weaknesses": [
     {
      "injection": "INJ-BULK",
@@ -1390,9 +1417,9 @@
      "cses": "CSE03",
      "target_level": "control",
      "targets": 4,
-     "detected_by_a_signal": 0.0,
-     "corroborated": 0.0,
-     "reached_review": 0.0
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.75,
+     "reached_review": 1.0
     },
     {
      "injection": "INJ-DROP",
@@ -1427,7 +1454,7 @@
      "target_level": "entity",
      "targets": 3,
      "detected_by_a_signal": 1.0,
-     "corroborated": 1.0,
+     "corroborated": 0.667,
      "reached_review": 1.0
     },
     {
@@ -1454,8 +1481,8 @@
      "target_level": "entity",
      "targets": 5,
      "detected_by_a_signal": 1.0,
-     "corroborated": 0.8,
-     "reached_review": 1.0
+     "corroborated": 0.4,
+     "reached_review": 0.6000000000000001
     },
     {
      "injection": "INJ-NOTACTIC",
@@ -1494,10 +1521,10 @@
      "reached_review": 1.0
     }
    ],
-   "entity_auc": 0.7286,
-   "entity_hit_at_3": 0.6667,
+   "entity_auc": 0.764,
+   "entity_hit_at_3": 0.7222,
    "kpi_reported_auc": 0.6522,
-   "summary": "AUC 0.73, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 19 in 41",
+   "summary": "AUC 0.76, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 10 in 41",
    "name": "T5",
    "plan": [
     {
@@ -1696,9 +1723,13 @@
    "entity_periods": 72,
    "clean_entity_periods": 32,
    "corroborated_entity_findings_on_clean": 7,
-   "actionable_entity_findings_on_clean": 38,
+   "actionable_entity_findings_on_clean": 30,
    "clean_entity_periods_with_a_corroborated_finding": 6,
-   "corroborated_case_findings": 7228,
+   "corroborated_case_findings": 6709,
+   "clean_episodes": 3,
+   "clean_episodes_standing": 3,
+   "clean_episodes_new": 0,
+   "clean_entities_affected": 2,
    "weaknesses": [
     {
      "injection": "INJ-BULK",
@@ -1723,9 +1754,9 @@
      "cses": "CSE12",
      "target_level": "control",
      "targets": 5,
-     "detected_by_a_signal": 0.0,
-     "corroborated": 0.0,
-     "reached_review": 0.0
+     "detected_by_a_signal": 1.0,
+     "corroborated": 0.6,
+     "reached_review": 1.0
     },
     {
      "injection": "INJ-DROP",
@@ -1787,7 +1818,7 @@
      "target_level": "entity",
      "targets": 5,
      "detected_by_a_signal": 1.0,
-     "corroborated": 1.0,
+     "corroborated": 0.2,
      "reached_review": 1.0
     },
     {
@@ -1828,7 +1859,7 @@
     }
    ],
    "entity_auc": 0.9406,
-   "entity_hit_at_3": 0.8889,
+   "entity_hit_at_3": 0.9444,
    "kpi_reported_auc": 0.5078,
    "summary": "AUC 0.94, weaknesses reaching review (median share of targets) 100%, corroborated entity findings on clean entity-months 7 in 32",
    "name": "T6",

@@ -5,25 +5,27 @@ at random before scoring. Each weakness type went to an entity it was never deve
 
 ## Null corpus: the real data with nothing planted
 
-- 43 corroborated entity-level findings across 72 entity-months (21 entity-months affected).
-- 699 corroborated case-level findings across all entities and months.
-- These are either genuine patterns in the real GUIDE data (supervisory insight) or false alarms. They bound the
-  false-alarm load an examiner would face; they are not proven errors.
+- 20 corroborated entity-level findings across 72 entity-months (12 entity-months affected).
+- 532 corroborated case-level findings across all entities and months.
+- Grouped into episodes (consecutive months for one entity and capability): **6 episodes in 3 of 12 entities** (3 standing since the first month, 3 new or emerging). An examiner reviews an episode once, not once per month.
+- Each pseudo-entity is a real organisation's telemetry (Microsoft GUIDE), so persistent differences between them are
+  real. Whether such a difference is a supervisory weakness or a structural trait (estate, sector, size) needs an examiner:
+  these findings are an upper bound on false-alarm load, not proven errors. Standing episodes are labelled as such.
 
 ## Blind trials (6 random plans, 66 planted weaknesses)
 
-- Entity ranking AUC (weak vs clean entity-months): median 0.89, range 0.73–0.95. Self-reported-KPI dashboard: median 0.47.
-- Weaknesses that reached a review queue (≥50% of their targets corroborated or partially corroborated): **57 of 66 (86%)**.
+- Entity ranking AUC (weak vs clean entity-months): median 0.91, range 0.76–0.98. Self-reported-KPI dashboard: median 0.47.
+- Weaknesses that reached a review queue (≥50% of their targets corroborated or partially corroborated): **62 of 66 (94%)**.
 
 | Weakness type | Planted | Found | Median share of targets reaching review |
 |---|---|---|---|
 | INJ-BULK | 6 | 6 | 100% |
-| INJ-DEADCTRL | 6 | 1 | 0% |
+| INJ-DEADCTRL | 6 | 6 | 100% |
 | INJ-DROP | 6 | 6 | 100% |
 | INJ-ESCNORESP | 6 | 6 | 100% |
 | INJ-FASTCLOSE | 6 | 6 | 100% |
 | INJ-KPI-LIE | 6 | 3 | 43% |
-| INJ-NOESC | 6 | 5 | 100% |
+| INJ-NOESC | 6 | 5 | 97% |
 | INJ-NOTACTIC | 6 | 6 | 100% |
 | INJ-REPEAT | 6 | 6 | 80% |
 | INJ-SILENT | 6 | 6 | 80% |
@@ -36,17 +38,17 @@ By planted strength (position within each type's range):
 | all-or-nothing | 24 | 24 | 100% |
 | moderate | 16 | 16 | 100% |
 | strong | 13 | 13 | 100% |
-| weak (bottom third of range) | 13 | 4 | 31% |
+| weak (bottom third of range) | 13 | 9 | 69% |
 
 Corroborated entity findings on the clean entities of each blind trial (false-alarm check):
 
 | Trial | Clean entity-months | Corroborated entity findings there | AUC |
 |---|---|---|---|
-| T1 | 47 | 13 | 0.89 |
-| T2 | 38 | 7 | 0.89 |
-| T3 | 36 | 7 | 0.95 |
-| T4 | 29 | 6 | 0.88 |
-| T5 | 41 | 19 | 0.73 |
+| T1 | 47 | 5 | 0.90 |
+| T2 | 38 | 2 | 0.93 |
+| T3 | 36 | 1 | 0.98 |
+| T4 | 29 | 5 | 0.86 |
+| T5 | 41 | 10 | 0.76 |
 | T6 | 32 | 7 | 0.94 |
 
 ## Every planted weakness
@@ -59,11 +61,11 @@ Corroborated entity findings on the clean entities of each blind trial (false-al
 | T4 | INJ-BULK | CSE10 | — | 1 | case | 60 | 100% | 100% |
 | T5 | INJ-BULK | CSE05 | — | 1 | case | 60 | 100% | 100% |
 | T6 | INJ-BULK | CSE04 | — | 1 | case | 60 | 100% | 100% |
-| T3 | INJ-DEADCTRL | CSE12 | 0.25 | 5 | control | 5 | 0% | 0% |
-| T2 | INJ-DEADCTRL | CSE06 | 0.26 | 4 | control | 4 | 0% | 0% |
-| T6 | INJ-DEADCTRL | CSE12 | 0.38 | 5 | control | 5 | 0% | 0% |
-| T1 | INJ-DEADCTRL | CSE11 | 0.41 | 4 | control | 4 | 0% | 0% |
-| T5 | INJ-DEADCTRL | CSE03 | 0.42 | 4 | control | 4 | 0% | 0% |
+| T3 | INJ-DEADCTRL | CSE12 | 0.25 | 5 | control | 5 | 100% | 100% |
+| T2 | INJ-DEADCTRL | CSE06 | 0.26 | 4 | control | 4 | 100% | 100% |
+| T6 | INJ-DEADCTRL | CSE12 | 0.38 | 5 | control | 5 | 100% | 100% |
+| T1 | INJ-DEADCTRL | CSE11 | 0.41 | 4 | control | 4 | 100% | 100% |
+| T5 | INJ-DEADCTRL | CSE03 | 0.42 | 4 | control | 4 | 100% | 100% |
 | T4 | INJ-DEADCTRL | CSE05 | 0.51 | 4 | control | 4 | 100% | 100% |
 | T3 | INJ-DROP | CSE04 | 0.44 | 1 | entity | 1 | 100% | 100% |
 | T2 | INJ-DROP | CSE09 | 0.49 | 1 | entity | 1 | 100% | 100% |
@@ -79,7 +81,7 @@ Corroborated entity findings on the clean entities of each blind trial (false-al
 | T6 | INJ-ESCNORESP | CSE01 | 0.50 | 6 | case | 8794 | 100% | 100% |
 | T1 | INJ-FASTCLOSE | CSE06 | 0.15 | 5 | case | 1171 | 100% | 100% |
 | T5 | INJ-FASTCLOSE | CSE01 | 0.15 | 3 | entity | 3 | 100% | 100% |
-| T2 | INJ-FASTCLOSE | CSE05 | 0.19 | 6 | entity | 6 | 100% | 100% |
+| T2 | INJ-FASTCLOSE | CSE05 | 0.19 | 6 | case | 2901 | 100% | 100% |
 | T6 | INJ-FASTCLOSE | CSE10 | 0.24 | 3 | entity | 3 | 100% | 100% |
 | T4 | INJ-FASTCLOSE | CSE01 | 0.27 | 5 | entity | 5 | 100% | 100% |
 | T3 | INJ-FASTCLOSE | CSE04 | 0.34 | 4 | entity | 4 | 100% | 100% |
@@ -90,11 +92,11 @@ Corroborated entity findings on the clean entities of each blind trial (false-al
 | T2 | INJ-KPI-LIE | CSE08 | 0.68 | 5 | entity | 5 | 100% | 80% |
 | T6 | INJ-KPI-LIE | CSE10 | 0.74 | 3 | entity | 3 | 100% | 100% |
 | T4 | INJ-NOESC | CSE04 | 0.18 | 3 | entity | 3 | 100% | 0% |
-| T2 | INJ-NOESC | CSE07 | 0.48 | 6 | entity | 6 | 100% | 100% |
+| T2 | INJ-NOESC | CSE07 | 0.48 | 6 | case | 54 | 94% | 94% |
 | T6 | INJ-NOESC | CSE07 | 0.60 | 5 | entity | 5 | 100% | 100% |
 | T3 | INJ-NOESC | CSE07 | 0.65 | 5 | entity | 5 | 100% | 100% |
 | T1 | INJ-NOESC | CSE11 | 0.69 | 6 | entity | 6 | 100% | 100% |
-| T5 | INJ-NOESC | CSE01 | 0.83 | 5 | entity | 5 | 100% | 100% |
+| T5 | INJ-NOESC | CSE01 | 0.83 | 5 | case | 9629 | 89% | 89% |
 | T1 | INJ-NOTACTIC | CSE02 | — | 4 | entity | 4 | 100% | 100% |
 | T2 | INJ-NOTACTIC | CSE11 | — | 3 | entity | 3 | 100% | 100% |
 | T3 | INJ-NOTACTIC | CSE08 | — | 4 | entity | 4 | 100% | 100% |

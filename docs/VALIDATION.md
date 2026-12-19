@@ -6,16 +6,16 @@ Validation follows SIH26157 §8: the tool is compared against findings an expert
 
 | Review budget k | CyberLens precision | Audit-heuristic precision | Random precision | CyberLens recall | Random recall |
 |---|---|---|---|---|---|
-| 25 | 98.7% | 0.0% | 1.33% | 2.7% | 0.02% |
-| 50 | 98.7% | 0.0% | 1.65% | 5.5% | 0.06% |
-| 100 | 97.8% | 0.3% | 1.53% | 10.9% | 0.12% |
-| 200 | 94.5% | 0.7% | 1.53% | 20.9% | 0.22% |
+| 25 | 98.0% | 0.0% | 1.33% | 2.7% | 0.02% |
+| 50 | 97.7% | 0.0% | 1.65% | 5.4% | 0.06% |
+| 100 | 98.7% | 0.3% | 1.53% | 11.0% | 0.12% |
+| 200 | 91.2% | 0.7% | 1.53% | 19.9% | 0.22% |
 
 ## 2. Entity prioritisation
 
 | Method | AUC (weak vs clean entity-periods) | Hit@3 per period |
 |---|---|---|
-| CyberLens Supervisory Risk Indicator | 0.877 | 94% |
+| CyberLens Supervisory Risk Indicator | 0.860 | 94% |
 | KPI dashboard — observed KPIs | 0.552 | 78% |
 | KPI dashboard — self-reported KPIs | 0.280 | 67% |
 
@@ -26,18 +26,18 @@ Base rate of weak entity-periods: 69%. AUC 0.5 = no better than chance.
 | Injected weakness | CSE(s) | Level | Targets | Detected by a signal | Corroborated | Partially | Contradictory | Capability finding in first injected period |
 |---|---|---|---|---|---|---|---|---|
 | DECOY-FASTAUTO | CSE04 | case | 6482 | 100% | 0% | 0% | 100% | no |
-| INJ-BULK | CSE06 | analyst | 1 | 100% | 100% | 0% | 0% | yes |
-| INJ-BULK | CSE06 | case | 60 | 98% | 0% | 98% | 0% | yes |
+| INJ-BULK | CSE06 | analyst | 1 | 100% | 100% | 0% | 0% | no |
+| INJ-BULK | CSE06 | case | 60 | 98% | 0% | 98% | 0% | no |
 | INJ-DEADCTRL | CSE07 | control | 6 | 100% | 83% | 17% | 0% | yes |
-| INJ-DROP | CSE12 | entity | 1 | 100% | 100% | 0% | 0% | yes |
+| INJ-DROP | CSE12 | entity | 1 | 100% | 0% | 100% | 0% | yes |
 | INJ-ESCNORESP | CSE02 | case | 1386 | 100% | 0% | 100% | 0% | yes |
 | INJ-FASTCLOSE | CSE03 | case | 2780 | 100% | 100% | 0% | 0% | yes |
 | INJ-FASTCLOSE | CSE03 | entity | 3 | 100% | 100% | 0% | 0% | yes |
 | INJ-KPI-LIE | CSE03,CSE11 | entity | 12 | 100% | 25% | 58% | 0% | no |
-| INJ-NOESC | CSE09 | case | 3522 | 99% | 22% | 77% | 0% | yes |
-| INJ-NOESC | CSE09 | entity | 6 | 100% | 83% | 17% | 0% | yes |
+| INJ-NOESC | CSE09 | case | 3522 | 99% | 22% | 77% | 0% | no |
+| INJ-NOESC | CSE09 | entity | 6 | 100% | 0% | 83% | 0% | no |
 | INJ-NOTACTIC | CSE10 | entity | 6 | 100% | 0% | 83% | 0% | no |
-| INJ-REPEAT | CSE08 | asset | 25 | 100% | 100% | 0% | 0% | yes |
+| INJ-REPEAT | CSE08 | asset | 25 | 100% | 100% | 0% | 0% | no |
 | INJ-SILENT | CSE01 | asset | 396 | 83% | 67% | 17% | 0% | no |
 | INJ-TEMPLATE | CSE05 | analyst | 4 | 100% | 75% | 25% | 0% | yes |
 
@@ -45,21 +45,21 @@ Base rate of weak entity-periods: 69%. AUC 0.5 = no better than chance.
 
 ## 4. Workload
 
-- Analysed: 854,235 alerts and 504,151 cases → 83,526 signals → 78,400 findings (6,377 corroborated).
-- Routed for review: ~129 prioritised items per period (+25 examiner-judgement items) — a 649.7x reduction versus the case population.
+- Analysed: 854,235 alerts and 504,151 cases → 83,526 signals → 78,378 findings (6,207 corroborated).
+- Routed for review: ~121 prioritised items per period (+25 examiner-judgement items) — a 690.6x reduction versus the case population.
 
 ## 5. Additional supervisory insights (not injected)
 
-25 corroborated entity-level findings fall in capabilities that no injected weakness explains — they arise from patterns already present in the real GUIDE data (e.g. organisations that never raise Exfiltration or Lateral-Movement alerts, low critical-asset coverage). They are reported, not suppressed — the problem statement asks for previously unknown indicators. Examples:
+19 corroborated entity-level findings fall in capabilities that no injected weakness explains — they arise from patterns already present in the real GUIDE data (e.g. organisations that never raise Exfiltration or Lateral-Movement alerts, low critical-asset coverage). They are reported, not suppressed — the problem statement asks for previously unknown indicators. Examples:
 
 - **CSE05 2026-06 — Security Operations**: Security Operations at CSE05 (2026-06): [peer] 58 silent critical assets signals (23.9% of negative space base) vs peer median 20.9% (z=+7.5); [temporal] Security Operations concerns at CSE05 persist for 3 consecutive periods; [coverage] Only 76% of CSE05's cr
 - **CSE05 2026-06 — Threat Detection**: Threat Detection at CSE05 (2026-06): [peer] 58 silent critical assets signals (23.9% of negative space base) vs peer median 20.9% (z=+7.5); [temporal] Threat Detection concerns at CSE05 persist for 3 consecutive periods; [coverage] Only 76% of CSE05's critical
 - **CSE06 2026-09 — Security Operations**: Security Operations at CSE06 (2026-09): [coverage] Only 72% of CSE06's critical IT assets produced any alert; peers with IT estates median 79% (z=-7.0).; [peer] CSE06 is a multivariate outlier in 2026-09; main drivers: inv_missing_rate (+8.5), crit_coverage (-
 - **CSE06 2026-09 — Threat Detection**: Threat Detection at CSE06 (2026-09): [temporal] Threat Detection concerns at CSE06 persist for 6 consecutive periods; [coverage] Only 72% of CSE06's critical IT assets produced any alert; peers with IT estates median 79% (z=-7.0).; [peer] CSE06's fp_rate is 0.
-- **CSE07 2026-07 — Incident Response**: Incident Response at CSE07 (2026-07): [process] systemic: 38 of 61 eligible (62%); [peer] 38 critical alert closed without escalation signals (62.3% of execution gap base) vs peer median 25.0% (z=+2.6); [temporal] Incident Response concerns at CSE07 persist fo
 - **CSE08 2026-05 — Threat Detection**: Threat Detection at CSE08 (2026-05): [peer] CSE08's fp_rate is 0.373 vs peer median 0.00633 (+43.7 robust z, all_cse baseline).; [coverage] No Exfiltration alerts at CSE08; Exfiltration: 9 of 11 peers.; [temporal] Threat Detection concerns at CSE08 persist for
 - **CSE11 2026-05 — Threat Detection**: Threat Detection at CSE11 (2026-05): [peer] CSE11's fp_rate is 0.659 vs peer median 0.00633 (+77.8 robust z, all_cse baseline).; [coverage] No UnwantedSoftware alerts at CSE11; UnwantedSoftware: 9 of 11 peers.; [temporal] Threat Detection concerns at CSE11 per
 - **CSE11 2026-06 — Cyber Resilience**: Cyber Resilience at CSE11 (2026-06): [temporal] Cyber Resilience concerns at CSE11 persist for 3 consecutive periods; [coverage] Only 71% of CSE11's critical OT assets produced any alert; peers with OT estates median 78% (z=-2.5).; [peer] CSE11's root_cause_ra
+- **CSE12 2026-05 — Threat Detection**: Threat Detection at CSE12 (2026-05): [coverage] No LateralMovement alerts at CSE12; LateralMovement: 9 of 11 peers.; [temporal] Threat Detection concerns at CSE12 persist for 2 consecutive periods; [peer] CSE12's crit_coverage is 0.777 vs peer median 0.789 (-3
 
 ## 6. What triangulation adds (ablation)
 
@@ -67,7 +67,7 @@ The same signals ranked three ways. *Signal strength only* is what an anomaly de
 
 | Ranking | k=25 | k=50 | k=100 | k=200 |
 |---|---|---|---|---|
-| CyberLens score (with triangulation) | 98.7% | 98.7% | 97.8% | 94.5% |
+| CyberLens score (with triangulation) | 98.0% | 97.7% | 98.7% | 91.2% |
 | Impact x strength (no corroboration) | 17.3% | 28.0% | 29.2% | 32.8% |
 | Signal strength only (no triangulation) | 18.7% | 30.3% | 35.3% | 40.8% |
 | Audit heuristic (SLA breaches) | 0.0% | 0.0% | 0.3% | 0.7% |
@@ -80,7 +80,7 @@ Median cases an examiner must review, per period, to find 50% / 80% of the true 
 
 | Method | to find 50% | to find 80% |
 |---|---|---|
-| CyberLens ranking | 754 (0.9% of cases) | 1,147 (1.4% of cases) |
+| CyberLens ranking | 849 (1.0% of cases) | 1,284 (1.5% of cases) |
 | Signal strength only | 1,518 (1.8% of cases) | 2,098 (2.6% of cases) |
 | Random sampling (current practice) | 42,437 (50.0% of cases) | 67,899 (80.0% of cases) |
 | Audit heuristic | 43,738 (51.4% of cases) | 48,347 (57.2% of cases) |
@@ -95,11 +95,11 @@ Every numeric detector threshold scaled together; signals, triangulation and pri
 
 | Scale | Entity AUC | Hit@3 | Rank correlation with baseline | Top-3 overlap | Case precision@50 | Weaknesses actionable | Decoy not reported |
 |---|---|---|---|---|---|---|---|
-| x0.8 | 0.878 | 94% | 0.93 | 94% | 98.7% | 96% | 100% |
-| x0.9 | 0.873 | 94% | 0.95 | 89% | 98.0% | 96% | 100% |
-| x1.0 | 0.877 | 94% | 1.00 | 100% | 98.7% | 96% | 100% |
-| x1.1 | 0.873 | 100% | 0.95 | 83% | 98.7% | 92% | 100% |
-| x1.2 | 0.886 | 100% | 0.95 | 89% | 99.0% | 91% | 100% |
+| x0.8 | 0.847 | 94% | 0.94 | 94% | 97.7% | 95% | 100% |
+| x0.9 | 0.848 | 89% | 0.96 | 94% | 97.3% | 95% | 100% |
+| x1.0 | 0.860 | 94% | 1.00 | 100% | 97.7% | 95% | 100% |
+| x1.1 | 0.851 | 100% | 0.95 | 83% | 98.7% | 90% | 100% |
+| x1.2 | 0.862 | 100% | 0.95 | 83% | 98.7% | 89% | 100% |
 
 ## Caveats
 

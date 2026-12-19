@@ -88,6 +88,11 @@ def score(d: pathlib.Path) -> dict:
            "actionable_entity_findings_on_clean": int(clean_ent.status.isin(["corroborated", "partially_corroborated"]).sum()),
            "clean_entity_periods_with_a_corroborated_finding": int(clean_ent[clean_ent.status == "corroborated"][["cse_id", "period"]].drop_duplicates().shape[0]),
            "corroborated_case_findings": int(((F.level == "case") & (F.status == "corroborated")).sum())}
+    cc = clean_ent[clean_ent.status == "corroborated"]
+    if "episode_id" in cc:
+        ep = cc.drop_duplicates("episode_id")
+        out.update(clean_episodes=int(len(ep)), clean_episodes_standing=int((ep.trajectory == "standing").sum()),
+                   clean_episodes_new=int((ep.trajectory != "standing").sum()), clean_entities_affected=int(cc.cse_id.nunique()))
     if len(gt):
         W = V.weakness_table(gt, F, S)
         W["reached_review"] = W.corroborated + W.partially_corroborated
@@ -138,8 +143,13 @@ def report(results: list[dict], seed: int):
          f"- {null['corroborated_entity_findings_on_clean']} corroborated entity-level findings across {null['clean_entity_periods']} entity-months "
          f"({null['clean_entity_periods_with_a_corroborated_finding']} entity-months affected).",
          f"- {null['corroborated_case_findings']:,} corroborated case-level findings across all entities and months.",
-         "- These are either genuine patterns in the real GUIDE data (supervisory insight) or false alarms. They bound the",
-         "  false-alarm load an examiner would face; they are not proven errors.", ""]),
+         *([] if "clean_episodes" not in null else [
+             f"- Grouped into episodes (consecutive months for one entity and capability): **{null['clean_episodes']} episodes in "
+             f"{null['clean_entities_affected']} of 12 entities** ({null['clean_episodes_standing']} standing since the first month, "
+             f"{null['clean_episodes_new']} new or emerging). An examiner reviews an episode once, not once per month."]),
+         "- Each pseudo-entity is a real organisation's telemetry (Microsoft GUIDE), so persistent differences between them are",
+         "  real. Whether such a difference is a supervisory weakness or a structural trait (estate, sector, size) needs an examiner:",
+         "  these findings are an upper bound on false-alarm load, not proven errors. Standing episodes are labelled as such.", ""]),
          f"## Blind trials ({len(blind)} random plans, {len(D)} planted weaknesses)", "",
          f"- Entity ranking AUC (weak vs clean entity-months): median {np.median(auc):.2f}, range {min(auc):.2f}–{max(auc):.2f}."
          f" Self-reported-KPI dashboard: median {np.median([r['kpi_reported_auc'] for r in blind]):.2f}.",
@@ -171,7 +181,10 @@ def report(results: list[dict], seed: int):
     summary = {"trials": len(blind), "planted": int(len(D)), "found": int(D.found.sum()), "by_strength": bands,
                "auc_median": float(np.median(auc)), "auc_min": float(min(auc)), "auc_max": float(max(auc)),
                "null_corroborated_entity_findings": None if null is None else null["corroborated_entity_findings_on_clean"],
-               "null_entity_periods": None if null is None else null["clean_entity_periods"]}
+               "null_entity_periods": None if null is None else null["clean_entity_periods"],
+               "null_episodes": None if null is None else null.get("clean_episodes"),
+               "null_episodes_standing": None if null is None else null.get("clean_episodes_standing"),
+               "null_entities_affected": None if null is None else null.get("clean_entities_affected")}
     (ROOT / "docs/blind_trial.json").write_text(json.dumps({"seed": seed, "summary": summary, "results": results}, indent=1, default=float))
     print("\n".join(L[:30]))
 
