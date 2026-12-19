@@ -6,9 +6,6 @@ data/app/
 data/interim/
 data/keys/
 data/raw/
-data/submissions/
 data/warehouse/
 data/warehouse/_signal_parts/
 frontend/node_modules/
-config/trust/*.pem
-frontend/dist/

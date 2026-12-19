@@ -1,0 +1,55 @@
+{
+ "cse_id": "CSE06",
+ "format": "cyberlens-submission",
+ "key_id": "a78186e73f511bb0",
+ "period": "2026-05",
+ "tables": {
+  "alerts": {
+   "file": "alerts.csv.gz",
+   "records": 5733,
+   "sha256": "f48d5f85fbaf0ba9aa980ef75ff2e7155a70cf15d361f132ed744d44735b3d88"
+  },
+  "assets": {
+   "file": "assets.csv.gz",
+   "records": 1166,
+   "sha256": "73ed7db657d5fcedd32a33874e59834a64e292ee06f3abe4c10613824dc94488"
+  },
+  "cases": {
+   "file": "cases.csv.gz",
+   "records": 4315,
+   "sha256": "fbd1415774bc14befcaaf784e571909fc9b8c3ab99eacbaa29bc9eb73d5dfb2f"
+  },
+  "controls": {
+   "file": "controls.csv.gz",
+   "records": 8,
+   "sha256": "5c532a45448c31921a60957972e99f41294eda509060e8572e7d968eeb198bed"
+  },
+  "cse_profile": {
+   "file": "cse_profile.csv.gz",
+   "records": 1,
+   "sha256": "7bede7debfbfd1b1d3faddf117d0e690c9b894bbb92def44d656589e8a7685dc"
+  },
+  "dispositions": {
+   "file": "dispositions.csv.gz",
+   "records": 3758,
+   "sha256": "40fa10aaed3854f39e954d4220b8dfb19b7cb2a4c0bfc33964984284f73c73ef"
+  },
+  "escalations": {
+   "file": "escalations.csv.gz",
+   "records": 506,
+   "sha256": "5f5e830e5b4721dc766f906bd5a90ecb9a986081ab666e355e904befd7c7a053"
+  },
+  "investigation_events": {
+   "file": "investigation_events.csv.gz",
+   "records": 34643,
+   "sha256": "625a4f5733bc10495e3aaa4fa03839ce8c9e26dc9a5e90f61f6c341eddf6e246"
+  }
+ },
+ "transformations": [
+  {
+   "action": "none",
+   "note": "signed as exported by the entity"
+  }
+ ],
+ "version": "1.0"
+}
