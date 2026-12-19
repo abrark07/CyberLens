@@ -1,0 +1,1 @@
+For each case, judge from the facts alone whether the SOC's handling shows an execution gap a supervisor should follow up (for example: a serious alert closed without investigation, escalation or response; a closure too fast to be credible; missing records). Write concern, no_concern or unsure in examiner_verdict. Do not look at CyberLens.

@@ -9,3 +9,7 @@ data/raw/
 data/warehouse/
 data/warehouse/_signal_parts/
 frontend/node_modules/
+
+# blind examiner review: verdict key and examiners' returned sheets stay private until the result is final
+review/*.key.json
+review/pack_*.csv
